@@ -59,6 +59,7 @@ button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 .chip{background:var(--bg);border:1px solid var(--surface);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--text)}
 .chip:active{background:var(--surface)}
 .chip.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.chip.import-toggle{border-style:dashed;color:var(--sub);background:transparent}
 .tag-pill{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:11px;color:var(--sub);background:var(--card);line-height:1.5}
 .tag-pill.muted{color:var(--muted)}
 
@@ -126,7 +127,8 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
 
 /* 动作库 */
 .lib-scroll{overflow-y:auto;padding:0 14px 14px;flex:1;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.lib-cats{padding-top:4px}
+.lib-search{padding:10px 0 8px}
+.lib-cats{padding-top:0}
 .lib-cats .chips{margin-bottom:6px}
 .subcats{padding-top:4px;padding-left:12px;position:relative}
 .subcats::before{content:"";position:absolute;left:2px;top:6px;bottom:6px;width:2px;border-radius:2px;background:var(--surface)}
@@ -266,6 +268,9 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
       <button class="btn ghost" id="libClose">关闭</button>
     </div>
     <div class="lib-scroll">
+      <div class="lib-search" id="libSearchWrap">
+        <input id="libSearch" placeholder="搜索动作名称">
+      </div>
       <div class="lib-cats" id="libCats"></div>
       <div class="lib-list" id="libList"></div>
 
@@ -311,6 +316,22 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
           <button class="btn ghost" id="importDelete">删除动作</button>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- 导入动作选择弹窗 -->
+<div class="mask hide" id="pickMask">
+  <div class="modal small">
+    <div class="bar">
+      <span id="pickTitle">导入动作</span>
+      <button class="btn ghost" id="pickClose">关闭</button>
+    </div>
+    <div class="lib-scroll">
+      <div class="lib-search">
+        <input id="pickSearch" placeholder="搜索动作名称">
+      </div>
+      <div class="lib-list" id="pickList"></div>
     </div>
   </div>
 </div>
@@ -527,6 +548,7 @@ let sel=fmt(new Date());
 let editing=false;
 let editTarget=null;
 let pickedFile=null;
+let pickSection=null, pickQuery='', libQuery='';
 
 document.getElementById('wdRow').innerHTML=WD.map(w=>`<div class="wd">${w}</div>`).join('');
 
@@ -658,12 +680,9 @@ function renderPlan(){
       html+=`</div>`;
     }
     if(editing){
-      const lib=Object.entries(db.ex);
-      if(lib.length){
-        html+=`<div class="chips" style="margin-top:10px">`+
-          lib.map(([id,ex])=>`<button class="chip" data-add="${k}" data-id="${id}">+ ${esc(ex.name)}</button>`).join('')+
-          `</div>`;
-      }
+      html+=`<div style="margin-top:10px">
+        <button class="chip import-toggle" data-open-pick="${k}">＋ 导入动作</button>
+      </div>`;
     }
   }
   document.getElementById('planCard').innerHTML=html;
@@ -679,16 +698,68 @@ document.getElementById('planCard').addEventListener('click',e=>{
   }
   const vid=e.target.closest('.row-vid');
   if(vid){ openVideo(vid.dataset.vid); return; }
-  const add=e.target.closest('[data-add]');
-  if(add){
-    db.plans[sel][add.dataset.add].push({id:add.dataset.id,sets:0,target:0});
-    save(); renderPlan(); renderCal();
-    return;
-  }
+  const op=e.target.closest('[data-open-pick]');
+  if(op){ openPick(op.dataset.openPick); return; }
   if(e.target.id==='editBtn'){ editing=!editing; renderPlan(); return; }
   if(e.target.id==='tplBtn'){ openTpl(); return; }
   const row=e.target.closest('.row-item');
   if(row){ openSetEditor(row.dataset.sec,+row.dataset.idx); }
+});
+
+/* ---------- 导入动作弹窗 ---------- */
+function openPick(section){
+  pickSection=section;
+  pickQuery='';
+  const label=(SECTIONS.find(([k])=>k===section)||['',''])[1];
+  document.getElementById('pickTitle').textContent='导入动作 · '+label;
+  document.getElementById('pickSearch').value='';
+  renderPickList();
+  document.getElementById('pickMask').classList.remove('hide');
+}
+function closePick(){
+  document.getElementById('pickMask').classList.add('hide');
+  pickSection=null;
+}
+function renderPickList(){
+  const el=document.getElementById('pickList');
+  if(!pickSection){ el.innerHTML=''; return; }
+  let entries=Object.entries(db.ex).filter(([,ex])=>(ex.big||[]).includes(pickSection));
+  const q=pickQuery.trim().toLowerCase();
+  if(q) entries=entries.filter(([,ex])=>ex.name.toLowerCase().includes(q));
+  if(!entries.length){
+    el.innerHTML='<div class="empty">'+(Object.keys(db.ex).length?'该分类下没有匹配的动作':'动作库还是空的，先去添加动作')+'</div>';
+    return;
+  }
+  el.innerHTML=entries.map(([id,ex])=>{
+    const thumb=ex.img||coverOf(ex);
+    const tags=(ex.tags||[]).length
+      ? ex.tags.map(t=>`<span class="tag-pill">${esc(t)}</span>`).join('')
+      : '<span class="tag-pill muted">未加标签</span>';
+    return `<div class="lib-item" data-pick-id="${id}">
+      <div class="lib-main">
+        <div class="lib-name">${esc(ex.name)}</div>
+        <div class="lib-tags">${tags}</div>
+      </div>
+      <div class="lib-img">${thumb?`<img src="${thumb}" alt="" loading="lazy" decoding="async">`:'＋'}</div>
+    </div>`;
+  }).join('');
+}
+document.getElementById('pickClose').onclick=closePick;
+document.getElementById('pickMask').addEventListener('click',e=>{
+  if(e.target.id==='pickMask') closePick();
+});
+document.getElementById('pickSearch').addEventListener('input',e=>{
+  pickQuery=e.target.value;
+  renderPickList();
+});
+document.getElementById('pickList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pick-id]');
+  if(!b||!pickSection) return;
+  db.plans[sel][pickSection].push({id:b.dataset.pickId,sets:0,target:0});
+  save();
+  renderPlan();
+  renderCal();
+  toast('已添加');
 });
 
 /* ---------- 组数 / 标签编辑 ---------- */
@@ -950,10 +1021,12 @@ function renderLibList(){
   let entries=Object.entries(db.ex);
   if(libFilter.small) entries=entries.filter(([,ex])=>ex.small.includes(libFilter.small));
   else if(libFilter.big) entries=entries.filter(([,ex])=>ex.big.includes(libFilter.big));
+  const q=libQuery.trim().toLowerCase();
+  if(q) entries=entries.filter(([,ex])=>ex.name.toLowerCase().includes(q));
 
   let html=`<div class="lib-hint">长按动作可修改 · 点右侧方框上传部位图 · 轻点播放视频</div>`;
   if(!entries.length){
-    html+=`<div class="empty">${Object.keys(db.ex).length?'该分类下还没有动作':'还没有动作，点上方“＋ 导入”添加'}</div>`;
+    html+=`<div class="empty">${Object.keys(db.ex).length?'没有匹配的动作':'还没有动作，点上方“＋ 导入”添加'}</div>`;
   } else {
     html+=entries.map(([id,ex])=>{
       const tags=(ex.tags||[]).length
@@ -970,6 +1043,10 @@ function renderLibList(){
   }
   document.getElementById('libList').innerHTML=html;
 }
+document.getElementById('libSearch').addEventListener('input',e=>{
+  libQuery=e.target.value;
+  renderLibList();
+});
 
 function renderFormCats(){
   document.getElementById('bigChips').innerHTML=BIGS.map(b=>
@@ -1069,6 +1146,7 @@ function openImport(id){
   renderFormCats(); renderFormTags(); renderImgPreview(); renderCoverPreview();
 
   document.getElementById('importPanel').classList.remove('hide');
+  document.getElementById('libSearchWrap').classList.add('hide');
   document.getElementById('libCats').classList.add('hide');
   document.getElementById('libList').classList.add('hide');
   document.getElementById('importToggle').textContent='返回';
@@ -1079,6 +1157,7 @@ function closeImportPanel(){
   editingExId=null;
   formPickedFile=null;
   document.getElementById('importPanel').classList.add('hide');
+  document.getElementById('libSearchWrap').classList.remove('hide');
   document.getElementById('libCats').classList.remove('hide');
   document.getElementById('libList').classList.remove('hide');
   document.getElementById('importToggle').textContent='＋ 导入';
@@ -1163,8 +1242,11 @@ document.getElementById('importDelete').onclick=async ()=>{
 
 document.getElementById('libBtn').onclick=()=>{
   document.getElementById('libMask').classList.remove('hide');
+  libQuery='';
+  document.getElementById('libSearch').value='';
   renderLibCats(); renderLibList();
   document.getElementById('importPanel').classList.add('hide');
+  document.getElementById('libSearchWrap').classList.remove('hide');
   document.getElementById('libCats').classList.remove('hide');
   document.getElementById('libList').classList.remove('hide');
   document.getElementById('importToggle').textContent='＋ 导入';
