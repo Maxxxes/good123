@@ -2,258 +2,576 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>我的训练计划</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#f4f5f7;color:#1f2937}
-.wrap{max-width:680px;margin:0 auto;padding:16px}
-h1{font-size:18px;margin:0}
+:root{
+  --bg:#f1efe9;
+  --surface:#e5e1d8;
+  --line:#c9c5c2;
+  --muted:#abacad;
+  --text:#3b3936;
+  --card:#faf8f3;
+  --accent:#3b3936;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:680px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:18px;margin:0;font-weight:700}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-button{font:inherit;cursor:pointer}
-.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px}
-.month{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-weight:600}
-.month button{border:none;background:#eef2ff;border-radius:8px;padding:4px 10px}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.card{background:var(--card);border:1px solid var(--surface);border-radius:16px;padding:14px;margin-bottom:14px}
+.month{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-weight:600;font-size:15px}
+.month button{background:var(--surface);border-radius:8px;padding:5px 12px;color:var(--text)}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.wd{text-align:center;font-size:12px;color:#9ca3af;padding:4px 0}
-.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;position:relative;font-size:14px;border:none;background:transparent;color:inherit;opacity:1}
-.cell.other{color:#d1d5db}
-.cell:hover{background:#f3f4f6}
-.cell.sel{background:#2563eb;color:#fff}
-.cell.has::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:#2563eb}
-.cell.sel.has::after{background:#fff}
-.sec-title{font-size:13px;color:#6b7280;margin:14px 0 8px}
+.wd{text-align:center;font-size:12px;color:var(--muted);padding:4px 0}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;position:relative;font-size:14px;color:var(--text);background:transparent}
+.cell.other{color:var(--line)}
+.cell:hover{background:var(--surface)}
+.cell.sel{background:var(--accent);color:var(--bg)}
+.cell.has::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--muted)}
+.cell.sel.has::after{background:var(--bg)}
+.sec-title{font-size:13px;color:var(--muted);margin:16px 0 8px;letter-spacing:.5px}
+.empty{color:var(--line);font-size:13px;padding:6px 0}
+.btn{background:var(--accent);color:var(--bg);border-radius:10px;padding:9px 16px;font-size:14px}
+.btn.ghost{background:var(--surface);color:var(--text)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:6px 14px;font-size:14px}
-.chip:hover{background:#f9fafb}
-.empty{color:#9ca3af;font-size:14px;padding:8px 0}
-.btn{border:none;background:#2563eb;color:#fff;border-radius:10px;padding:8px 16px}
-.btn.ghost{background:#eef2ff;color:#2563eb}
-.mask{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.chip{background:var(--bg);border:1px solid var(--surface);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--text)}
+.chip:active{background:var(--surface)}
+
+/* 动作行 */
+.rows{display:flex;flex-direction:column;gap:8px}
+.row-item{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;background:var(--bg);border:1px solid var(--surface);border-radius:14px;position:relative}
+.row-item:active{background:var(--surface)}
+.row-text{flex:1;min-width:0}
+.row-name{font-size:15px;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-sub{font-size:12px;color:var(--muted)}
+.row-vid{width:56px;height:56px;border-radius:10px;background:var(--surface);flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.row-vid img{width:100%;height:100%;object-fit:cover;display:block}
+.row-vid .play{color:var(--bg);font-size:16px;opacity:.85}
+.row-vid.empty .play{color:var(--muted)}
+.row-del{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--bg);font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+
+/* 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(59,57,54,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100;backdrop-filter:blur(2px)}
 .mask.hide{display:none}
-.modal{background:#fff;border-radius:14px;width:100%;max-width:560px;overflow:hidden}
-.modal iframe{width:100%;aspect-ratio:16/9;border:none;display:block}
-.modal .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:8px}
-.modal .bar span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-input{font:inherit;border:1px solid #d1d5db;border-radius:8px;padding:7px 10px;width:100%}
-.row{display:flex;gap:8px;margin-bottom:8px}
+.modal{background:var(--card);border-radius:18px;width:100%;max-width:520px;overflow:hidden;max-height:88vh;display:flex;flex-direction:column}
+.modal.small{max-width:420px}
+.modal .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:10px}
+.modal .bar span{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal .bar a{color:var(--text);font-size:12px;text-decoration:none;border:1px solid var(--line);padding:5px 10px;border-radius:8px;white-space:nowrap}
+.vid-holder{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.vid-holder iframe,.vid-holder video{position:absolute;inset:0;width:100%;height:100%;border:none;display:block;background:#000}
+.modal-body{padding:0 16px 16px;overflow-y:auto}
+input{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--text);outline:none}
+input:focus{border-color:var(--muted)}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.row-btns{display:flex;gap:10px;margin-top:14px}
+.row-btns .btn{flex:1}
+.file-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.file-row .btn{flex:none}
+.file-hint{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 顶部周条 */
+.weekbar{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  display:flex;gap:2px;padding:8px 12px;
+  background:rgba(241,239,233,.94);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--surface);
+  transform:translateY(-110%);
+  transition:transform .22s ease;
+  justify-content:center;
+}
+.weekbar.show{transform:translateY(0)}
+.wb-day{flex:1;max-width:58px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:10px;padding:5px 0;color:var(--text)}
+.wb-day .wb-w{font-size:10px;color:var(--muted)}
+.wb-day .wb-d{font-size:14px;font-weight:600}
+.wb-day.on{background:var(--accent);color:var(--bg)}
+.wb-day.on .wb-w{color:var(--surface)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>💪 我的训练计划</h1>
+    <h1>训练计划</h1>
     <button class="btn ghost" id="libBtn">动作库</button>
   </div>
-  <div class="card">
+
+  <div class="card cal-card">
     <div class="month">
-      <button id="prev">‹</button><span id="mLabel"></span><button id="next">›</button>
+      <button id="prev">‹</button>
+      <span id="mLabel"></span>
+      <button id="next">›</button>
     </div>
     <div class="grid" id="wdRow"></div>
     <div class="grid" id="calGrid"></div>
   </div>
-  <div class="card" id="planCard"></div>
+
+  <div class="card plan-card" id="planCard"></div>
 </div>
 
-<!-- 视频弹窗 -->
-<div class="mask hide" id="videoMask"><div class="modal">
-  <iframe id="videoFrame" allowfullscreen></iframe>
-  <div class="bar">
-    <span id="videoName"></span>
-    <a id="videoLink" target="_blank" rel="noopener">在新标签页打开 ↗</a>
-  </div>
-</div></div>
+<div class="weekbar" id="weekBar"></div>
 
-<!-- 动作库弹窗 -->
-<div class="mask hide" id="libMask"><div class="modal">
-  <div class="bar">
-    <span>动作库</span><button class="btn ghost" id="libClose">关闭</button>
+<!-- 视频弹窗 -->
+<div class="mask hide" id="videoMask">
+  <div class="modal">
+    <div class="vid-holder">
+      <iframe id="videoFrame" allowfullscreen allow="autoplay; fullscreen"></iframe>
+      <video id="localVideo" controls playsinline style="display:none"></video>
+    </div>
+    <div class="bar">
+      <span id="videoName"></span>
+      <a id="videoLink" target="_blank" rel="noopener">新标签页 ↗</a>
+    </div>
   </div>
-  <div style="padding:0 14px 14px">
-    <div class="row"><input id="exName" placeholder="动作名称，如：深蹲"></div>
-    <div class="row"><input id="exUrl" placeholder="粘贴视频链接（B站 / YouTube）"></div>
-    <div class="row"><button class="btn" id="exAdd">添加到动作库</button></div>
-    <div id="exList" class="chips"></div>
+</div>
+
+<!-- 组数编辑 -->
+<div class="mask hide" id="setMask">
+  <div class="modal small">
+    <div class="bar"><span id="setName"></span></div>
+    <div class="modal-body">
+      <div class="field"><label>组数</label><input id="setSets" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+      <div class="field"><label id="setTargetLabel">次数</label><input id="setTarget" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+      <div class="row-btns">
+        <button class="btn ghost" id="setCancel">取消</button>
+        <button class="btn" id="setSave">保存</button>
+      </div>
+    </div>
   </div>
-</div></div>
+</div>
+
+<!-- 动作库 -->
+<div class="mask hide" id="libMask">
+  <div class="modal small">
+    <div class="bar"><span>动作库</span><button class="btn ghost" id="libClose">关闭</button></div>
+    <div class="modal-body">
+      <div class="field"><label>动作名称</label><input id="exName" placeholder="如：深蹲"></div>
+      <div class="field"><label>视频链接（可选）</label><input id="exUrl" placeholder="B站 / YouTube / 抖音 / 小红书"></div>
+      <div class="file-row">
+        <button class="btn ghost" id="pickFile">选择本地视频</button>
+        <span class="file-hint" id="fileHint">未选择</span>
+        <input type="file" id="exFile" accept="video/*" hidden>
+      </div>
+      <div class="row-btns" style="margin-top:6px">
+        <button class="btn" id="exAdd">添加到动作库</button>
+      </div>
+      <div class="sec-title">已有动作</div>
+      <div id="exList" class="chips"></div>
+    </div>
+  </div>
+</div>
 
 <script>
-const KEY = 'fitness-v1';
-let db = JSON.parse(localStorage.getItem(KEY) || 'null') || { ex: {}, plans: {} };
-const save = () => localStorage.setItem(KEY, JSON.stringify(db));
-const pad = n => String(n).padStart(2, '0');
-const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const SECTIONS = [['warmup','🔥 热身'],['main','🏋️ 正式训练'],['cooldown','🧘 冷身']];
+const KEY='fitness-v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{ex:{},plans:{}};
+if(!db.ex) db.ex={};
+if(!db.plans) db.plans={};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SECTIONS=[['warmup','热身'],['main','正式训练'],['cooldown','冷身']];
+const WD=['一','二','三','四','五','六','日'];
 
-let cur = new Date();
-let sel = fmt(new Date());
-let editing = false;
+let cur=new Date();
+let sel=fmt(new Date());
+let editing=false;
+let editTarget=null;
+let pickedFile=null;
 
-const WD = ['一','二','三','四','五','六','日'];
-document.getElementById('wdRow').innerHTML = WD.map(w=>`<div class="wd">${w}</div>`).join('');
-
-/* ---------- 日历 ---------- */
-function renderCal(){
-  const y = cur.getFullYear(), m = cur.getMonth();
-  document.getElementById('mLabel').textContent = `${y}年${m+1}月`;
-  const offset = (new Date(y, m, 1).getDay() + 6) % 7;
-  const total = new Date(y, m+1, 0).getDate();
-  const prevTotal = new Date(y, m, 0).getDate();
-  let html = '';
-  for(let i = offset-1; i >= 0; i--)
-    html += `<button class="cell other" disabled>${prevTotal - i}</button>`;
-  for(let d = 1; d <= total; d++){
-    const key = `${y}-${pad(m+1)}-${pad(d)}`;
-    const p = db.plans[key];
-    const has = p && SECTIONS.some(([k])=>p[k] && p[k].length);
-    html += `<button class="cell ${key===sel?'sel':''} ${has?'has':''}" data-key="${key}">${d}</button>`;
-  }
-  const rest = (7 - (offset + total) % 7) % 7;
-  for(let i = 1; i <= rest; i++)
-    html += `<button class="cell other" disabled>${i}</button>`;
-  document.getElementById('calGrid').innerHTML = html;
+/* ---------- IndexedDB ---------- */
+const IDB_NAME='fitness-media', IDB_STORE='videos';
+function idbOpen(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open(IDB_NAME,1);
+    r.onupgradeneeded=()=>{ r.result.createObjectStore(IDB_STORE); };
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+  });
+}
+async function idbPut(key,blob){
+  const dbx=await idbOpen();
+  return new Promise((res,rej)=>{
+    const tx=dbx.transaction(IDB_STORE,'readwrite');
+    tx.objectStore(IDB_STORE).put(blob,key);
+    tx.oncomplete=()=>res();
+    tx.onerror=()=>rej(tx.error);
+  });
+}
+async function idbGet(key){
+  const dbx=await idbOpen();
+  return new Promise((res,rej)=>{
+    const tx=dbx.transaction(IDB_STORE,'readonly');
+    const rq=tx.objectStore(IDB_STORE).get(key);
+    rq.onsuccess=()=>res(rq.result);
+    rq.onerror=()=>rej(rq.error);
+  });
+}
+async function idbDel(key){
+  const dbx=await idbOpen();
+  return new Promise((res,rej)=>{
+    const tx=dbx.transaction(IDB_STORE,'readwrite');
+    tx.objectStore(IDB_STORE).delete(key);
+    tx.oncomplete=()=>res();
+    tx.onerror=()=>rej(tx.error);
+  });
 }
 
-document.getElementById('calGrid').addEventListener('click', e=>{
-  const b = e.target.closest('.cell[data-key]');
+/* ---------- 旧数据迁移 ---------- */
+(function migrate(){
+  for(const d of Object.keys(db.plans)){
+    const p=db.plans[d];
+    for(const [k] of SECTIONS){
+      if(!Array.isArray(p[k])) p[k]=[];
+      p[k]=p[k].map(it=>typeof it==='string'?{id:it,sets:0,target:0}:it);
+    }
+  }
+  for(const id of Object.keys(db.ex)){
+    const ex=db.ex[id];
+    if(!('video' in ex)) ex.video=null;
+    if(!('cover' in ex)) ex.cover=null;
+  }
+})();
+
+/* ---------- 日历 ---------- */
+document.getElementById('wdRow').innerHTML=WD.map(w=>`<div class="wd">${w}</div>`).join('');
+
+function renderCal(){
+  const y=cur.getFullYear(), m=cur.getMonth();
+  document.getElementById('mLabel').textContent=`${y}年${m+1}月`;
+  const offset=(new Date(y,m,1).getDay()+6)%7;
+  const total=new Date(y,m+1,0).getDate();
+  const prevTotal=new Date(y,m,0).getDate();
+  let html='';
+  for(let i=offset-1;i>=0;i--) html+=`<div class="cell other">${prevTotal-i}</div>`;
+  for(let d=1;d<=total;d++){
+    const key=`${y}-${pad(m+1)}-${pad(d)}`;
+    const p=db.plans[key];
+    const has=p&&SECTIONS.some(([k])=>(p[k]||[]).length);
+    html+=`<button class="cell ${key===sel?'sel':''} ${has?'has':''}" data-key="${key}">${d}</button>`;
+  }
+  const rest=(7-(offset+total)%7)%7;
+  for(let i=1;i<=rest;i++) html+=`<div class="cell other">${i}</div>`;
+  document.getElementById('calGrid').innerHTML=html;
+  renderWeekBar();
+}
+
+document.getElementById('calGrid').addEventListener('click',e=>{
+  const b=e.target.closest('.cell[data-key]');
   if(!b) return;
-  sel = b.dataset.key;
-  editing = false;
+  sel=b.dataset.key;
+  editing=false;
   renderCal(); renderPlan();
 });
 
-/* ---------- 当日计划 ---------- */
+/* ---------- 顶部周条 ---------- */
+function renderWeekBar(){
+  const d=new Date(sel+'T00:00:00');
+  const dow=(d.getDay()+6)%7;
+  const mon=new Date(d); mon.setDate(d.getDate()-dow);
+  let html='';
+  for(let i=0;i<7;i++){
+    const x=new Date(mon); x.setDate(mon.getDate()+i);
+    const key=fmt(x);
+    html+=`<button class="wb-day ${key===sel?'on':''}" data-key="${key}">
+      <span class="wb-w">${WD[i]}</span><span class="wb-d">${x.getDate()}</span></button>`;
+  }
+  document.getElementById('weekBar').innerHTML=html;
+}
+
+document.getElementById('weekBar').addEventListener('click',e=>{
+  const b=e.target.closest('.wb-day');
+  if(!b) return;
+  sel=b.dataset.key;
+  editing=false;
+  renderCal(); renderPlan();
+});
+
+let ticking=false;
+window.addEventListener('scroll',()=>{
+  if(ticking) return;
+  ticking=true;
+  requestAnimationFrame(()=>{
+    const cal=document.querySelector('.cal-card');
+    const show=cal.getBoundingClientRect().bottom<60;
+    document.getElementById('weekBar').classList.toggle('show',show);
+    ticking=false;
+  });
+},{passive:true});
+
+/* ---------- 计划渲染 ---------- */
+function coverOf(ex){
+  if(!ex.video) return null;
+  if(ex.video.site==='youtube') return `https://img.youtube.com/vi/${ex.video.vid}/mqdefault.jpg`;
+  if(ex.video.site==='local') return ex.cover||null;
+  return null;
+}
+
 function renderPlan(){
-  if(!db.plans[sel]) db.plans[sel] = { warmup: [], main: [], cooldown: [] };
-  const plan = db.plans[sel];
-  SECTIONS.forEach(([k]) => { if(!plan[k]) plan[k] = []; });
+  if(!db.plans[sel]) db.plans[sel]={warmup:[],main:[],cooldown:[]};
+  const plan=db.plans[sel];
+  SECTIONS.forEach(([k])=>{ if(!Array.isArray(plan[k])) plan[k]=[]; });
 
-  let html = `<div class="month">
-      <span>${sel}</span>
-      <button class="btn ghost" id="editBtn">${editing ? '完成' : '编辑计划'}</button>
-    </div>`;
+  let html=`<div class="plan-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+    <span style="font-weight:600">${sel}</span>
+    <button class="btn ghost" id="editBtn">${editing?'完成':'编辑计划'}</button>
+  </div>`;
 
-  for(const [k, label] of SECTIONS){
-    const ids = plan[k];
-    html += `<div class="sec-title">${label}</div>`;
-    if(ids.length){
-      html += `<div class="chips">` + ids.map(id=>{
-        const ex = db.ex[id];
-        if(!ex) return '';
-        return editing
-          ? `<button class="chip" data-rm="${id}" data-sec="${k}">${ex.name} ×</button>`
-          : `<button class="chip" data-ex="${id}">${ex.name}</button>`;
-      }).join('') + `</div>`;
-    } else if(!editing){
-      html += `<div class="empty">还没有动作</div>`;
+  for(const [k,label] of SECTIONS){
+    const list=plan[k];
+    html+=`<div class="sec-title">${label}</div>`;
+    if(!list.length){
+      html+=`<div class="empty">还没有动作</div>`;
+    } else {
+      html+=`<div class="rows">`;
+      list.forEach((item,idx)=>{
+        const ex=db.ex[item.id];
+        if(!ex) return;
+        const unit=k==='main'?'次':'秒';
+        const sub=(item.sets>0||item.target>0)
+          ? `${item.sets||0}组 × ${item.target||0}${unit}`
+          : '点击设置组数';
+        const cover=coverOf(ex);
+        const vidClass=ex.video?'':'empty';
+        html+=`<div class="row-item" data-sec="${k}" data-idx="${idx}">
+          <div class="row-text">
+            <div class="row-name">${esc(ex.name)}</div>
+            <div class="row-sub">${sub}</div>
+          </div>
+          <div class="row-vid ${vidClass}" data-vid="${item.id}">
+            ${cover?`<img src="${cover}" alt="" onerror="this.style.display='none'">`:`<span class="play">▶</span>`}
+          </div>
+          ${editing?`<button class="row-del" data-del="${k}:${idx}">×</button>`:''}
+        </div>`;
+      });
+      html+=`</div>`;
     }
-
     if(editing){
-      const lib = Object.entries(db.ex).filter(([id]) => !ids.includes(id));
+      const lib=Object.entries(db.ex);
       if(lib.length){
-        html += `<div class="chips" style="margin-top:8px">` +
-          lib.map(([id, ex]) => `<button class="chip" data-add="${k}" data-id="${id}">+ ${ex.name}</button>`).join('') +
+        html+=`<div class="chips" style="margin-top:10px">`+
+          lib.map(([id,ex])=>`<button class="chip" data-add="${k}" data-id="${id}">+ ${esc(ex.name)}</button>`).join('')+
           `</div>`;
       }
     }
   }
-  document.getElementById('planCard').innerHTML = html;
+  document.getElementById('planCard').innerHTML=html;
 }
 
-document.getElementById('planCard').addEventListener('click', e=>{
-  const b = e.target.closest('button');
-  if(!b) return;
-  if(b.id === 'editBtn'){ editing = !editing; renderPlan(); return; }
-  const plan = db.plans[sel];
-  if(b.dataset.add){
-    plan[b.dataset.add].push(b.dataset.id);
-    save(); renderPlan(); renderCal(); return;
+document.getElementById('planCard').addEventListener('click',e=>{
+  const del=e.target.closest('[data-del]');
+  if(del){
+    const [sec,idx]=del.dataset.del.split(':');
+    db.plans[sel][sec].splice(+idx,1);
+    save(); renderPlan(); renderCal();
+    return;
   }
-  if(b.dataset.rm){
-    const arr = plan[b.dataset.sec];
-    arr.splice(arr.indexOf(b.dataset.rm), 1);
-    save(); renderPlan(); renderCal(); return;
+  const vid=e.target.closest('.row-vid');
+  if(vid){
+    openVideo(vid.dataset.vid);
+    return;
   }
-  if(b.dataset.ex) openVideo(b.dataset.ex);
+  const add=e.target.closest('[data-add]');
+  if(add){
+    db.plans[sel][add.dataset.add].push({id:add.dataset.id,sets:0,target:0});
+    save(); renderPlan(); renderCal();
+    return;
+  }
+  if(e.target.id==='editBtn'){
+    editing=!editing; renderPlan(); return;
+  }
+  const row=e.target.closest('.row-item');
+  if(row){
+    openSetEditor(row.dataset.sec,+row.dataset.idx);
+  }
 });
 
+/* ---------- 组数编辑 ---------- */
+function openSetEditor(sec,idx){
+  const item=db.plans[sel][sec][idx];
+  const ex=db.ex[item.id];
+  if(!ex) return;
+  editTarget={sec,idx};
+  document.getElementById('setName').textContent=ex.name;
+  document.getElementById('setTargetLabel').textContent=sec==='main'?'每组次数':'每组秒数';
+  document.getElementById('setSets').value=item.sets||'';
+  document.getElementById('setTarget').value=item.target||'';
+  document.getElementById('setMask').classList.remove('hide');
+}
+function closeSetEditor(){
+  document.getElementById('setMask').classList.add('hide');
+  editTarget=null;
+}
+document.getElementById('setCancel').onclick=closeSetEditor;
+document.getElementById('setMask').addEventListener('click',e=>{ if(e.target.id==='setMask') closeSetEditor(); });
+document.getElementById('setSave').onclick=()=>{
+  if(!editTarget) return;
+  const {sec,idx}=editTarget;
+  const item=db.plans[sel][sec][idx];
+  if(!item) return;
+  item.sets=parseInt(document.getElementById('setSets').value)||0;
+  item.target=parseInt(document.getElementById('setTarget').value)||0;
+  save(); renderPlan(); closeSetEditor();
+};
+
 /* ---------- 视频 ---------- */
-function parseVideo(url){
-  const b = url.match(/BV[0-9A-Za-z]+/);
-  if(b) return { site: 'bilibili', vid: b[0] };
-  const y = url.match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([0-9A-Za-z_-]{11})/);
-  if(y) return { site: 'youtube', vid: y[1] };
-  return null;
+function parseLink(url){
+  const b=url.match(/BV[0-9A-Za-z]+/);
+  if(b) return {site:'bilibili',vid:b[0]};
+  const y=url.match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([0-9A-Za-z_-]{11})/);
+  if(y) return {site:'youtube',vid:y[1]};
+  return {site:'link',url};
 }
 
-function openVideo(id){
-  const ex = db.ex[id];
-  if(!ex || !ex.video) return alert('这个动作还没有视频链接');
-  const v = ex.video;
-  document.getElementById('videoFrame').src = v.site === 'bilibili'
-    ? `https://player.bilibili.com/player.html?bvid=${v.vid}&autoplay=0`
-    : `https://www.youtube.com/embed/${v.vid}`;
-  document.getElementById('videoName').textContent = ex.name;
-  document.getElementById('videoLink').href = v.site === 'bilibili'
-    ? `https://www.bilibili.com/video/${v.vid}`
-    : `https://youtu.be/${v.vid}`;
+async function openVideo(id){
+  const ex=db.ex[id];
+  if(!ex||!ex.video){ alert('这个动作还没有关联视频'); return; }
+  const v=ex.video;
+  if(v.site==='link'){
+    window.open(v.url,'_blank');
+    return;
+  }
+  const frame=document.getElementById('videoFrame');
+  const local=document.getElementById('localVideo');
+  document.getElementById('videoName').textContent=ex.name;
+
+  if(v.site==='local'){
+    try{
+      const blob=await idbGet(v.key);
+      if(!blob){ alert('本地视频文件丢失'); return; }
+      frame.style.display='none';
+      local.style.display='block';
+      local.src=URL.createObjectURL(blob);
+      document.getElementById('videoLink').style.display='none';
+    }catch(err){ alert('读取本地视频失败'); return; }
+  } else {
+    local.style.display='none';
+    if(local.src){ URL.revokeObjectURL(local.src); local.src=''; }
+    frame.style.display='block';
+    frame.src=v.site==='bilibili'
+      ? `https://player.bilibili.com/player.html?bvid=${v.vid}&autoplay=0&high_quality=1`
+      : `https://www.youtube.com/embed/${v.vid}`;
+    const link=document.getElementById('videoLink');
+    link.style.display='';
+    link.href=v.site==='bilibili'
+      ? `https://www.bilibili.com/video/${v.vid}`
+      : `https://youtu.be/${v.vid}`;
+  }
   document.getElementById('videoMask').classList.remove('hide');
 }
 
 function closeVideo(){
-  document.getElementById('videoFrame').src = '';
+  const frame=document.getElementById('videoFrame');
+  const local=document.getElementById('localVideo');
+  frame.src='';
+  frame.style.display='block';
+  if(local.src){ URL.revokeObjectURL(local.src); local.src=''; }
+  local.style.display='none';
   document.getElementById('videoMask').classList.add('hide');
 }
-document.getElementById('videoMask').addEventListener('click', e=>{
-  if(e.target.id === 'videoMask') closeVideo();
+document.getElementById('videoMask').addEventListener('click',e=>{
+  if(e.target.id==='videoMask') closeVideo();
 });
+
+/* ---------- 本地视频封面 ---------- */
+function makeThumb(file){
+  return new Promise(res=>{
+    const url=URL.createObjectURL(file);
+    const v=document.createElement('video');
+    v.src=url; v.muted=true; v.playsInline=true; v.preload='metadata';
+    let finished=false;
+    const done=val=>{ if(finished) return; finished=true; URL.revokeObjectURL(url); res(val); };
+    v.onloadedmetadata=()=>{ try{ v.currentTime=Math.min(1,(v.duration||2)/2); }catch(e){ done(null); } };
+    v.onseeked=()=>{
+      try{
+        const w=200, h=Math.round(200*(v.videoHeight/v.videoWidth)||200);
+        const c=document.createElement('canvas');
+        c.width=w; c.height=h;
+        c.getContext('2d').drawImage(v,0,0,w,h);
+        done(c.toDataURL('image/jpeg',0.72));
+      }catch(e){ done(null); }
+    };
+    v.onerror=()=>done(null);
+    setTimeout(()=>done(null),4000);
+  });
+}
 
 /* ---------- 动作库 ---------- */
 function renderLib(){
-  const list = Object.entries(db.ex);
-  document.getElementById('exList').innerHTML = list.length
-    ? list.map(([id, ex]) => `<button class="chip" data-del="${id}">${ex.name} ×</button>`).join('')
+  const list=Object.entries(db.ex);
+  document.getElementById('exList').innerHTML=list.length
+    ? list.map(([id,ex])=>`<button class="chip" data-del="${id}">${esc(ex.name)} ×</button>`).join('')
     : '<div class="empty">还没有动作</div>';
 }
 
-document.getElementById('exAdd').onclick = ()=>{
-  const name = document.getElementById('exName').value.trim();
-  const url  = document.getElementById('exUrl').value.trim();
-  const v = parseVideo(url);
+document.getElementById('libBtn').onclick=()=>{ renderLib(); document.getElementById('libMask').classList.remove('hide'); };
+document.getElementById('libClose').onclick=()=>document.getElementById('libMask').classList.add('hide');
+document.getElementById('libMask').addEventListener('click',e=>{ if(e.target.id==='libMask') document.getElementById('libMask').classList.add('hide'); });
+
+document.getElementById('pickFile').onclick=()=>document.getElementById('exFile').click();
+document.getElementById('exFile').onchange=e=>{
+  pickedFile=e.target.files[0]||null;
+  document.getElementById('fileHint').textContent=pickedFile?pickedFile.name:'未选择';
+};
+
+document.getElementById('exAdd').onclick=async ()=>{
+  const name=document.getElementById('exName').value.trim();
+  const url=document.getElementById('exUrl').value.trim();
   if(!name) return alert('请输入动作名称');
-  if(!v) return alert('无法识别视频链接，请粘贴 B站 或 YouTube 的完整链接');
-  const id = 'e' + Date.now();
-  db.ex[id] = { name, video: v };
+
+  let video=null, cover=null;
+  if(pickedFile){
+    if(pickedFile.size>200*1024*1024) return alert('视频太大，请控制在 200MB 以内');
+    try{
+      const key='v'+Date.now()+Math.random().toString(36).slice(2,6);
+      await idbPut(key,pickedFile);
+      cover=await makeThumb(pickedFile);
+      video={site:'local',key};
+    }catch(err){ return alert('本地视频保存失败：'+err.message); }
+  } else if(url){
+    if(!/^https?:\/\//i.test(url)) return alert('链接请以 http:// 或 https:// 开头');
+    video=parseLink(url);
+  }
+
+  const id='e'+Date.now();
+  db.ex[id]={name,video,cover};
   save();
-  document.getElementById('exName').value = '';
-  document.getElementById('exUrl').value = '';
+  document.getElementById('exName').value='';
+  document.getElementById('exUrl').value='';
+  document.getElementById('exFile').value='';
+  document.getElementById('fileHint').textContent='未选择';
+  pickedFile=null;
   renderLib(); renderPlan();
 };
 
-document.getElementById('exList').addEventListener('click', e=>{
-  const b = e.target.closest('[data-del]');
+document.getElementById('exList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-del]');
   if(!b) return;
-  delete db.ex[b.dataset.del];
-  for(const p of Object.values(db.plans))
-    for(const [k] of SECTIONS)
-      if(p[k]) p[k] = p[k].filter(x => x !== b.dataset.del);
+  const id=b.dataset.del;
+  const ex=db.ex[id];
+  if(ex?.video?.site==='local'&&ex.video.key){ try{ await idbDel(ex.video.key); }catch(err){} }
+  delete db.ex[id];
+  for(const d of Object.keys(db.plans)){
+    for(const [k] of SECTIONS){
+      db.plans[d][k]=(db.plans[d][k]||[]).filter(it=>it.id!==id);
+    }
+  }
   save(); renderLib(); renderPlan(); renderCal();
 });
 
-document.getElementById('libBtn').onclick = ()=>{
-  renderLib();
-  document.getElementById('libMask').classList.remove('hide');
-};
-document.getElementById('libClose').onclick = ()=>
-  document.getElementById('libMask').classList.add('hide');
-
 /* ---------- 月份切换 ---------- */
-document.getElementById('prev').onclick = ()=>{
-  cur = new Date(cur.getFullYear(), cur.getMonth()-1, 1); renderCal();
-};
-document.getElementById('next').onclick = ()=>{
-  cur = new Date(cur.getFullYear(), cur.getMonth()+1, 1); renderCal();
-};
+document.getElementById('prev').onclick=()=>{ cur=new Date(cur.getFullYear(),cur.getMonth()-1,1); renderCal(); };
+document.getElementById('next').onclick=()=>{ cur=new Date(cur.getFullYear(),cur.getMonth()+1,1); renderCal(); };
 
 /* ---------- 启动 ---------- */
 renderCal();
