@@ -6,26 +6,39 @@
 <title>我的训练计划</title>
 <style>
 :root{
-  --bg:#f1efe9;
-  --surface:#e5e1d8;
-  --line:#c9c5c2;
-  --muted:#abacad;
-  --text:#3b3936;
-  --card:#faf8f3;
-  --accent:#3b3936;
+  --bg:#f1efe9; --card:#faf8f3; --surface:#e5e1d8; --line:#c9c5c2;
+  --muted:#abacad; --accent:#3b3936; --on-accent:#f1efe9;
+  --text:#3b3936; --sub:#6f6c66;
+}
+body[data-theme="blue"]{
+  --bg:#e4e7e8; --card:#f0f2f3; --surface:#c4cacd; --line:#95a0a6;
+  --muted:#6e7c87; --accent:#6e7c87; --on-accent:#f0f2f3;
+  --text:#3f4a52; --sub:#5f6d77;
+}
+body[data-theme="green"]{
+  --bg:#e6eae7; --card:#f1f4f2; --surface:#c9d2cb; --line:#a0ada4;
+  --muted:#7a8a82; --accent:#7a8a82; --on-accent:#f1f4f2;
+  --text:#46534b; --sub:#66756c;
+}
+body[data-theme="pink"]{
+  --bg:#f0e6e6; --card:#f8f0f0; --surface:#e0cdcc; --line:#c7adac;
+  --muted:#ad8e8e; --accent:#ad8e8e; --on-accent:#f8f0f0;
+  --text:#6b5555; --sub:#8e7171;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
-  background:var(--bg);
-  color:var(--text);
-  -webkit-font-smoothing:antialiased;
+  background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;
 }
+.hide{display:none!important}
 .wrap{max-width:680px;margin:0 auto;padding:16px 16px 40px}
 h1{font-size:18px;margin:0;font-weight:700}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.top-left{display:flex;align-items:center;gap:8px;min-width:0}
 button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.theme-btn{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--sub);background:var(--card);white-space:nowrap}
+.mini-btn{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--text);background:var(--bg);white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--surface);border-radius:16px;padding:14px;margin-bottom:14px}
 .month{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-weight:600;font-size:15px}
 .month button{background:var(--surface);border-radius:8px;padding:5px 12px;color:var(--text)}
@@ -34,58 +47,67 @@ button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 .cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;position:relative;font-size:14px;color:var(--text);background:transparent}
 .cell.other{color:var(--line)}
 .cell:hover{background:var(--surface)}
-.cell.sel{background:var(--accent);color:var(--bg)}
+.cell.sel{background:var(--accent);color:var(--on-accent)}
 .cell.has::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--muted)}
-.cell.sel.has::after{background:var(--bg)}
+.cell.sel.has::after{background:var(--on-accent)}
 .sec-title{font-size:13px;color:var(--muted);margin:16px 0 8px;letter-spacing:.5px}
 .empty{color:var(--line);font-size:13px;padding:6px 0}
-.btn{background:var(--accent);color:var(--bg);border-radius:10px;padding:9px 16px;font-size:14px}
+.btn{background:var(--accent);color:var(--on-accent);border-radius:10px;padding:9px 16px;font-size:14px}
 .btn.ghost{background:var(--surface);color:var(--text)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--bg);border:1px solid var(--surface);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--text)}
 .chip:active{background:var(--surface)}
+.chip.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.tag-pill{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:11px;color:var(--sub);background:var(--card);line-height:1.5}
+.tag-pill.muted{color:var(--muted)}
 
 /* 动作行 */
 .rows{display:flex;flex-direction:column;gap:8px}
+.row-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
 .row-item{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;background:var(--bg);border:1px solid var(--surface);border-radius:14px;position:relative}
 .row-item:active{background:var(--surface)}
 .row-text{flex:1;min-width:0}
-.row-name{font-size:15px;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row-sub{font-size:12px;color:var(--muted)}
+.row-name{font-size:15px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-vid{width:56px;height:56px;border-radius:10px;background:var(--surface);flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
 .row-vid img{width:100%;height:100%;object-fit:cover;display:block}
-.row-vid .play{color:var(--bg);font-size:16px;opacity:.85}
+.row-vid .play{color:var(--on-accent);font-size:16px;opacity:.85}
 .row-vid.empty .play{color:var(--muted)}
-.row-del{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--bg);font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+.row-del{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
 
 /* 弹窗 */
-.mask{position:fixed;inset:0;background:rgba(59,57,54,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100;backdrop-filter:blur(2px)}
-.mask.hide{display:none}
-.modal{background:var(--card);border-radius:18px;width:100%;max-width:520px;overflow:hidden;max-height:88vh;display:flex;flex-direction:column}
-.modal.small{max-width:420px}
-.modal .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:10px}
+.mask{position:fixed;inset:0;background:rgba(60,60,60,.45);display:flex;align-items:center;justify-content:center;padding:14px;z-index:100;backdrop-filter:blur(2px)}
+.modal{background:var(--card);border-radius:18px;width:100%;max-width:520px;overflow:hidden;max-height:90vh;display:flex;flex-direction:column}
+.modal.small{max-width:440px}
+.modal .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:10px;flex:none}
 .modal .bar span{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .modal .bar a{color:var(--text);font-size:12px;text-decoration:none;border:1px solid var(--line);padding:5px 10px;border-radius:8px;white-space:nowrap}
-.vid-holder{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.bar-left{display:flex;align-items:center;gap:8px;min-width:0}
+.vid-holder{position:relative;width:100%;aspect-ratio:16/9;background:#000;flex:none}
 .vid-holder iframe,.vid-holder video{position:absolute;inset:0;width:100%;height:100%;border:none;display:block;background:#000}
 .modal-body{padding:0 16px 16px;overflow-y:auto}
-input{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--text);outline:none}
-input:focus{border-color:var(--muted)}
+.video-modal{max-height:94vh;overflow-y:auto}
+input,textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--text);outline:none}
+input:focus,textarea:focus{border-color:var(--muted)}
+textarea{min-height:86px;resize:vertical;line-height:1.6}
 .field{margin-bottom:10px}
 .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
-.row-btns{display:flex;gap:10px;margin-top:14px}
+.row-btns{display:flex;gap:10px;margin-top:12px}
 .row-btns .btn{flex:1}
 .file-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .file-row .btn{flex:none}
 .file-hint{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* 备忘录 */
+.notes{border-top:1px solid var(--surface);padding:0 14px 12px;flex:none}
+.notes-head{display:flex;align-items:center;gap:8px;width:100%;padding:11px 0;font-size:13px;color:var(--text);font-weight:600;text-align:left}
+.notes-sum{flex:1;font-weight:400;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notes-body{padding-bottom:4px}
+
 /* 顶部周条 */
 .weekbar{
   position:fixed;top:0;left:0;right:0;z-index:50;
   display:flex;gap:2px;padding:8px 12px;
-  background:rgba(241,239,233,.94);
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
+  background:var(--bg);
   border-bottom:1px solid var(--surface);
   transform:translateY(-110%);
   transition:transform .22s ease;
@@ -95,14 +117,36 @@ input:focus{border-color:var(--muted)}
 .wb-day{flex:1;max-width:58px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:10px;padding:5px 0;color:var(--text)}
 .wb-day .wb-w{font-size:10px;color:var(--muted)}
 .wb-day .wb-d{font-size:14px;font-weight:600}
-.wb-day.on{background:var(--accent);color:var(--bg)}
+.wb-day.on{background:var(--accent);color:var(--on-accent)}
 .wb-day.on .wb-w{color:var(--surface)}
+
+/* 动作库 */
+.lib-scroll{overflow-y:auto;padding:0 14px 14px;flex:1}
+.lib-cats{padding-top:4px}
+.lib-cats .chips{margin-bottom:6px}
+.subcats{padding-top:2px}
+.lib-hint{font-size:11px;color:var(--muted);margin:6px 0 8px}
+.lib-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--surface);border-radius:14px;margin-bottom:8px;user-select:none;-webkit-user-select:none}
+.lib-item:active{background:var(--surface)}
+.lib-main{flex:1;min-width:0}
+.lib-name{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.lib-img{width:56px;height:56px;border-radius:10px;background:var(--surface);border:1px dashed var(--line);flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:18px}
+.lib-img img{width:100%;height:100%;object-fit:cover;display:block}
+.import-panel{background:var(--bg);border:1px solid var(--surface);border-radius:14px;padding:12px;margin-top:4px}
+.img-preview{width:46px;height:46px;border-radius:10px;border:1px solid var(--surface);background:var(--card);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:11px;color:var(--muted);flex:none}
+.img-preview img{width:100%;height:100%;object-fit:cover}
+.tag-input-row{display:flex;gap:8px;margin-top:8px}
+.tag-input-row .btn{flex:none;padding:9px 14px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>训练计划</h1>
+    <div class="top-left">
+      <h1>训练计划</h1>
+      <button class="theme-btn" id="themeBtn">暖砂 ◐</button>
+    </div>
     <button class="btn ghost" id="libBtn">动作库</button>
   </div>
 
@@ -121,9 +165,9 @@ input:focus{border-color:var(--muted)}
 
 <div class="weekbar" id="weekBar"></div>
 
-<!-- 视频弹窗 -->
+<!-- 视频弹窗 + 备忘录 -->
 <div class="mask hide" id="videoMask">
-  <div class="modal">
+  <div class="modal video-modal">
     <div class="vid-holder">
       <iframe id="videoFrame" allowfullscreen allow="autoplay; fullscreen"></iframe>
       <video id="localVideo" controls playsinline style="display:none"></video>
@@ -132,16 +176,38 @@ input:focus{border-color:var(--muted)}
       <span id="videoName"></span>
       <a id="videoLink" target="_blank" rel="noopener">新标签页 ↗</a>
     </div>
+    <div class="notes">
+      <button class="notes-head" id="notesHead">
+        <span>📝 备忘录</span>
+        <span class="notes-sum" id="notesSum"></span>
+        <span id="notesArrow">▸</span>
+      </button>
+      <div class="notes-body hide" id="notesBody">
+        <textarea id="notesText" placeholder="动作要点、注意事项……"></textarea>
+        <div class="row-btns">
+          <button class="btn ghost" id="notesCancel">取消</button>
+          <button class="btn" id="notesSave">保存</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- 组数编辑 -->
+<!-- 组数 / 标签编辑 -->
 <div class="mask hide" id="setMask">
   <div class="modal small">
     <div class="bar"><span id="setName"></span></div>
     <div class="modal-body">
       <div class="field"><label>组数</label><input id="setSets" type="number" min="0" inputmode="numeric" placeholder="0"></div>
       <div class="field"><label id="setTargetLabel">次数</label><input id="setTarget" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+      <div class="field">
+        <label>小标签（如：臀大肌）</label>
+        <div class="chips" id="setTagList"></div>
+        <div class="tag-input-row">
+          <input id="setTagInput" placeholder="输入小标签">
+          <button class="btn ghost" id="setTagAdd">添加</button>
+        </div>
+      </div>
       <div class="row-btns">
         <button class="btn ghost" id="setCancel">取消</button>
         <button class="btn" id="setSave">保存</button>
@@ -152,24 +218,57 @@ input:focus{border-color:var(--muted)}
 
 <!-- 动作库 -->
 <div class="mask hide" id="libMask">
-  <div class="modal small">
-    <div class="bar"><span>动作库</span><button class="btn ghost" id="libClose">关闭</button></div>
-    <div class="modal-body">
-      <div class="field"><label>动作名称</label><input id="exName" placeholder="如：深蹲"></div>
-      <div class="field"><label>视频链接（可选）</label><input id="exUrl" placeholder="B站 / YouTube / 抖音 / 小红书"></div>
-      <div class="file-row">
-        <button class="btn ghost" id="pickFile">选择本地视频</button>
-        <span class="file-hint" id="fileHint">未选择</span>
-        <input type="file" id="exFile" accept="video/*" hidden>
+  <div class="modal lib-modal">
+    <div class="bar">
+      <div class="bar-left">
+        <span>动作库</span>
+        <button class="mini-btn" id="importToggle">＋ 导入</button>
       </div>
-      <div class="row-btns" style="margin-top:6px">
-        <button class="btn" id="exAdd">添加到动作库</button>
+      <button class="btn ghost" id="libClose">关闭</button>
+    </div>
+    <div class="lib-scroll">
+      <div class="lib-cats" id="libCats"></div>
+      <div class="lib-list" id="libList"></div>
+
+      <div class="import-panel hide" id="importPanel">
+        <div class="field"><label>动作名称</label><input id="exName" placeholder="如：深蹲"></div>
+        <div class="field"><label>视频链接（B站 / YouTube / 抖音 / 小红书，可选）</label><input id="exUrl" placeholder="粘贴视频链接"></div>
+        <div class="file-row">
+          <button class="btn ghost" id="pickFile">本地视频</button>
+          <span class="file-hint" id="fileHint">未选择</span>
+          <input type="file" id="exFile" accept="video/*" hidden>
+        </div>
+        <div class="field"><label>大分类（可多选）</label><div class="chips" id="bigChips"></div></div>
+        <div class="field"><label>小分类（可多选）</label><div class="chips" id="smallChips"></div></div>
+        <div class="field">
+          <label>小标签（如：臀大肌）</label>
+          <div class="chips" id="tagList"></div>
+          <div class="tag-input-row">
+            <input id="tagInput" placeholder="输入小标签">
+            <button class="btn ghost" id="tagAdd">添加</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>部位图片（可选）</label>
+          <div class="file-row">
+            <button class="btn ghost" id="imgPick">选择图片</button>
+            <div class="img-preview" id="imgPreview">无</div>
+            <input type="file" id="imgFile" accept="image/*" hidden>
+          </div>
+        </div>
+        <div class="row-btns">
+          <button class="btn" id="importSave">保存动作</button>
+          <button class="btn ghost" id="importCancel">取消</button>
+        </div>
+        <div class="row-btns" id="importDeleteRow" style="display:none">
+          <button class="btn ghost" id="importDelete">删除动作</button>
+        </div>
       </div>
-      <div class="sec-title">已有动作</div>
-      <div id="exList" class="chips"></div>
     </div>
   </div>
 </div>
+
+<input type="file" id="quickImgFile" accept="image/*" hidden>
 
 <script>
 const KEY='fitness-v1';
@@ -180,14 +279,24 @@ const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
 const pad=n=>String(n).padStart(2,'0');
 const fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
 const SECTIONS=[['warmup','热身'],['main','正式训练'],['cooldown','冷身']];
 const WD=['一','二','三','四','五','六','日'];
+const BIGS=[{id:'warmup',name:'热身类'},{id:'main',name:'正式训练'},{id:'cooldown',name:'冷身类'}];
+const SMALLS=[{id:'glutes',name:'臀部'},{id:'shoulder',name:'肩部'},{id:'arm',name:'手臂'},{id:'leg',name:'腿部'},{id:'abs',name:'腹部'},{id:'core',name:'核心'}];
 
-let cur=new Date();
-let sel=fmt(new Date());
-let editing=false;
-let editTarget=null;
-let pickedFile=null;
+/* ---------- 主题 ---------- */
+const THEMES=[{id:'',name:'暖砂'},{id:'blue',name:'晨雾蓝'},{id:'green',name:'苔原绿'},{id:'pink',name:'蔷薇粉'}];
+let themeIdx=parseInt(localStorage.getItem('fitness-theme-idx'))||0;
+if(themeIdx<0||themeIdx>=THEMES.length) themeIdx=0;
+function applyTheme(){
+  const t=THEMES[themeIdx];
+  document.body.dataset.theme=t.id;
+  document.getElementById('themeBtn').textContent=t.name+' ◐';
+  localStorage.setItem('fitness-theme-idx',themeIdx);
+}
+document.getElementById('themeBtn').onclick=()=>{ themeIdx=(themeIdx+1)%THEMES.length; applyTheme(); };
+applyTheme();
 
 /* ---------- IndexedDB ---------- */
 const IDB_NAME='fitness-media', IDB_STORE='videos';
@@ -227,7 +336,7 @@ async function idbDel(key){
   });
 }
 
-/* ---------- 旧数据迁移 ---------- */
+/* ---------- 迁移 ---------- */
 (function migrate(){
   for(const d of Object.keys(db.plans)){
     const p=db.plans[d];
@@ -240,10 +349,21 @@ async function idbDel(key){
     const ex=db.ex[id];
     if(!('video' in ex)) ex.video=null;
     if(!('cover' in ex)) ex.cover=null;
+    if(!Array.isArray(ex.big)) ex.big=[];
+    if(!Array.isArray(ex.small)) ex.small=[];
+    if(!Array.isArray(ex.tags)) ex.tags=[];
+    if(!('img' in ex)) ex.img=null;
+    if(typeof ex.notes!=='string') ex.notes='';
   }
 })();
 
 /* ---------- 日历 ---------- */
+let cur=new Date();
+let sel=fmt(new Date());
+let editing=false;
+let editTarget=null;
+let pickedFile=null;
+
 document.getElementById('wdRow').innerHTML=WD.map(w=>`<div class="wd">${w}</div>`).join('');
 
 function renderCal(){
@@ -269,8 +389,7 @@ function renderCal(){
 document.getElementById('calGrid').addEventListener('click',e=>{
   const b=e.target.closest('.cell[data-key]');
   if(!b) return;
-  sel=b.dataset.key;
-  editing=false;
+  sel=b.dataset.key; editing=false;
   renderCal(); renderPlan();
 });
 
@@ -288,15 +407,12 @@ function renderWeekBar(){
   }
   document.getElementById('weekBar').innerHTML=html;
 }
-
 document.getElementById('weekBar').addEventListener('click',e=>{
   const b=e.target.closest('.wb-day');
   if(!b) return;
-  sel=b.dataset.key;
-  editing=false;
+  sel=b.dataset.key; editing=false;
   renderCal(); renderPlan();
 });
-
 let ticking=false;
 window.addEventListener('scroll',()=>{
   if(ticking) return;
@@ -309,7 +425,21 @@ window.addEventListener('scroll',()=>{
   });
 },{passive:true});
 
-/* ---------- 计划渲染 ---------- */
+/* ---------- 视频工具 ---------- */
+function parseLink(url){
+  const b=url.match(/BV[0-9A-Za-z]+/);
+  if(b) return {site:'bilibili',vid:b[0]};
+  const y=url.match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([0-9A-Za-z_-]{11})/);
+  if(y) return {site:'youtube',vid:y[1]};
+  return {site:'link',url};
+}
+function videoUrl(v){
+  if(!v) return '';
+  if(v.site==='bilibili') return `https://www.bilibili.com/video/${v.vid}`;
+  if(v.site==='youtube') return `https://youtu.be/${v.vid}`;
+  if(v.site==='link') return v.url;
+  return '';
+}
 function coverOf(ex){
   if(!ex.video) return null;
   if(ex.video.site==='youtube') return `https://img.youtube.com/vi/${ex.video.vid}/mqdefault.jpg`;
@@ -317,6 +447,7 @@ function coverOf(ex){
   return null;
 }
 
+/* ---------- 计划渲染 ---------- */
 function renderPlan(){
   if(!db.plans[sel]) db.plans[sel]={warmup:[],main:[],cooldown:[]};
   const plan=db.plans[sel];
@@ -338,15 +469,19 @@ function renderPlan(){
         const ex=db.ex[item.id];
         if(!ex) return;
         const unit=k==='main'?'次':'秒';
-        const sub=(item.sets>0||item.target>0)
+        const setText=(item.sets>0||item.target>0)
           ? `${item.sets||0}组 × ${item.target||0}${unit}`
           : '点击设置组数';
         const cover=coverOf(ex);
         const vidClass=ex.video?'':'empty';
+        const tagHtml=(ex.tags||[]).map(t=>`<span class="tag-pill">${esc(t)}</span>`).join('');
         html+=`<div class="row-item" data-sec="${k}" data-idx="${idx}">
           <div class="row-text">
             <div class="row-name">${esc(ex.name)}</div>
-            <div class="row-sub">${sub}</div>
+            <div class="row-tags">
+              <span class="tag-pill">${setText}</span>
+              ${tagHtml}
+            </div>
           </div>
           <div class="row-vid ${vidClass}" data-vid="${item.id}">
             ${cover?`<img src="${cover}" alt="" onerror="this.style.display='none'">`:`<span class="play">▶</span>`}
@@ -377,35 +512,47 @@ document.getElementById('planCard').addEventListener('click',e=>{
     return;
   }
   const vid=e.target.closest('.row-vid');
-  if(vid){
-    openVideo(vid.dataset.vid);
-    return;
-  }
+  if(vid){ openVideo(vid.dataset.vid); return; }
   const add=e.target.closest('[data-add]');
   if(add){
     db.plans[sel][add.dataset.add].push({id:add.dataset.id,sets:0,target:0});
     save(); renderPlan(); renderCal();
     return;
   }
-  if(e.target.id==='editBtn'){
-    editing=!editing; renderPlan(); return;
-  }
+  if(e.target.id==='editBtn'){ editing=!editing; renderPlan(); return; }
   const row=e.target.closest('.row-item');
-  if(row){
-    openSetEditor(row.dataset.sec,+row.dataset.idx);
-  }
+  if(row){ openSetEditor(row.dataset.sec,+row.dataset.idx); }
 });
 
-/* ---------- 组数编辑 ---------- */
+/* ---------- 组数 / 标签编辑 ---------- */
+let setEditTags=[];
+function renderSetTags(){
+  const el=document.getElementById('setTagList');
+  el.innerHTML=(setEditTags.length
+    ? setEditTags.map((t,i)=>`<button class="chip" data-stag="${i}">${esc(t)} ×</button>`).join('')
+    : '<span class="empty">暂无标签</span>');
+}
+function addSetTag(){
+  const inp=document.getElementById('setTagInput');
+  const v=inp.value.trim();
+  if(!v) return;
+  setEditTags.push(v);
+  inp.value='';
+  renderSetTags();
+}
 function openSetEditor(sec,idx){
   const item=db.plans[sel][sec][idx];
+  if(!item) return;
   const ex=db.ex[item.id];
   if(!ex) return;
   editTarget={sec,idx};
+  setEditTags=[...(ex.tags||[])];
   document.getElementById('setName').textContent=ex.name;
   document.getElementById('setTargetLabel').textContent=sec==='main'?'每组次数':'每组秒数';
   document.getElementById('setSets').value=item.sets||'';
   document.getElementById('setTarget').value=item.target||'';
+  document.getElementById('setTagInput').value='';
+  renderSetTags();
   document.getElementById('setMask').classList.remove('hide');
 }
 function closeSetEditor(){
@@ -414,42 +561,85 @@ function closeSetEditor(){
 }
 document.getElementById('setCancel').onclick=closeSetEditor;
 document.getElementById('setMask').addEventListener('click',e=>{ if(e.target.id==='setMask') closeSetEditor(); });
+document.getElementById('setTagList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-stag]');
+  if(!b) return;
+  setEditTags.splice(+b.dataset.stag,1);
+  renderSetTags();
+});
+document.getElementById('setTagAdd').onclick=addSetTag;
+document.getElementById('setTagInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){ e.preventDefault(); addSetTag(); }
+});
 document.getElementById('setSave').onclick=()=>{
   if(!editTarget) return;
   const {sec,idx}=editTarget;
   const item=db.plans[sel][sec][idx];
   if(!item) return;
+  const ex=db.ex[item.id];
   item.sets=parseInt(document.getElementById('setSets').value)||0;
   item.target=parseInt(document.getElementById('setTarget').value)||0;
+  if(ex) ex.tags=[...setEditTags];
   save(); renderPlan(); closeSetEditor();
 };
 
-/* ---------- 视频 ---------- */
-function parseLink(url){
-  const b=url.match(/BV[0-9A-Za-z]+/);
-  if(b) return {site:'bilibili',vid:b[0]};
-  const y=url.match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([0-9A-Za-z_-]{11})/);
-  if(y) return {site:'youtube',vid:y[1]};
-  return {site:'link',url};
+/* ---------- 备忘录 ---------- */
+let videoExId=null;
+function setNotesCollapsed(collapsed){
+  document.getElementById('notesBody').classList.toggle('hide',collapsed);
+  document.getElementById('notesArrow').textContent=collapsed?'▸':'▾';
 }
+function notesSummary(txt){
+  return txt && txt.trim() ? txt.replace(/\s+/g,' ').trim().slice(0,40) : '点击添加动作要点';
+}
+document.getElementById('notesHead').onclick=()=>{
+  const body=document.getElementById('notesBody');
+  const collapsed=body.classList.contains('hide');
+  const ex=db.ex[videoExId];
+  if(collapsed){
+    document.getElementById('notesText').value=ex?ex.notes||'':'';
+    setNotesCollapsed(false);
+  } else {
+    document.getElementById('notesText').value=ex?ex.notes||'':'';
+    setNotesCollapsed(true);
+  }
+};
+document.getElementById('notesSave').onclick=()=>{
+  const ex=db.ex[videoExId];
+  if(!ex) return;
+  ex.notes=document.getElementById('notesText').value;
+  save();
+  document.getElementById('notesSum').textContent=notesSummary(ex.notes);
+  setNotesCollapsed(true);
+};
+document.getElementById('notesCancel').onclick=()=>{
+  const ex=db.ex[videoExId];
+  document.getElementById('notesText').value=ex?ex.notes||'':'';
+  setNotesCollapsed(true);
+};
 
+/* ---------- 视频 ---------- */
 async function openVideo(id){
   const ex=db.ex[id];
   if(!ex||!ex.video){ alert('这个动作还没有关联视频'); return; }
   const v=ex.video;
-  if(v.site==='link'){
-    window.open(v.url,'_blank');
-    return;
-  }
+  if(v.site==='link'){ window.open(v.url,'_blank'); return; }
+
+  videoExId=id;
   const frame=document.getElementById('videoFrame');
   const local=document.getElementById('localVideo');
   document.getElementById('videoName').textContent=ex.name;
+
+  document.getElementById('notesText').value=ex.notes||'';
+  document.getElementById('notesSum').textContent=notesSummary(ex.notes);
+  setNotesCollapsed(true);
 
   if(v.site==='local'){
     try{
       const blob=await idbGet(v.key);
       if(!blob){ alert('本地视频文件丢失'); return; }
       frame.style.display='none';
+      frame.src='';
       local.style.display='block';
       local.src=URL.createObjectURL(blob);
       document.getElementById('videoLink').style.display='none';
@@ -469,105 +659,362 @@ async function openVideo(id){
   }
   document.getElementById('videoMask').classList.remove('hide');
 }
-
 function closeVideo(){
   const frame=document.getElementById('videoFrame');
   const local=document.getElementById('localVideo');
-  frame.src='';
-  frame.style.display='block';
+  frame.src=''; frame.style.display='block';
   if(local.src){ URL.revokeObjectURL(local.src); local.src=''; }
   local.style.display='none';
+  setNotesCollapsed(true);
   document.getElementById('videoMask').classList.add('hide');
 }
 document.getElementById('videoMask').addEventListener('click',e=>{
   if(e.target.id==='videoMask') closeVideo();
 });
 
-/* ---------- 本地视频封面 ---------- */
+/* ---------- 图片压缩 ---------- */
+function fileToDataURL(file,max=400,q=0.72){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        let w=img.width,h=img.height;
+        const s=Math.min(1,max/Math.max(w,h));
+        w=Math.max(1,Math.round(w*s)); h=Math.max(1,Math.round(h*s));
+        const c=document.createElement('canvas');
+        c.width=w; c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        const data=c.toDataURL('image/jpeg',q);
+        URL.revokeObjectURL(url); res(data);
+      }catch(err){ URL.revokeObjectURL(url); rej(err); }
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('图片读取失败')); };
+    img.src=url;
+  });
+}
 function makeThumb(file){
   return new Promise(res=>{
     const url=URL.createObjectURL(file);
     const v=document.createElement('video');
     v.src=url; v.muted=true; v.playsInline=true; v.preload='metadata';
-    let finished=false;
-    const done=val=>{ if(finished) return; finished=true; URL.revokeObjectURL(url); res(val); };
-    v.onloadedmetadata=()=>{ try{ v.currentTime=Math.min(1,(v.duration||2)/2); }catch(e){ done(null); } };
+    let done=false;
+    const finish=val=>{ if(done) return; done=true; URL.revokeObjectURL(url); res(val); };
+    v.onloadedmetadata=()=>{ try{ v.currentTime=Math.min(1,(v.duration||2)/2); }catch(e){ finish(null); } };
     v.onseeked=()=>{
       try{
         const w=200, h=Math.round(200*(v.videoHeight/v.videoWidth)||200);
         const c=document.createElement('canvas');
         c.width=w; c.height=h;
         c.getContext('2d').drawImage(v,0,0,w,h);
-        done(c.toDataURL('image/jpeg',0.72));
-      }catch(e){ done(null); }
+        finish(c.toDataURL('image/jpeg',0.72));
+      }catch(e){ finish(null); }
     };
-    v.onerror=()=>done(null);
-    setTimeout(()=>done(null),4000);
+    v.onerror=()=>finish(null);
+    setTimeout(()=>finish(null),4000);
   });
 }
 
 /* ---------- 动作库 ---------- */
-function renderLib(){
-  const list=Object.entries(db.ex);
-  document.getElementById('exList').innerHTML=list.length
-    ? list.map(([id,ex])=>`<button class="chip" data-del="${id}">${esc(ex.name)} ×</button>`).join('')
-    : '<div class="empty">还没有动作</div>';
+let libFilter={big:null,small:null};
+let libExpanded=null;
+let editingExId=null;
+let formBig=new Set(), formSmall=new Set(), formTags=[];
+let formImg=null, formPickedFile=null, formVideo=null, formCover=null, formOrigUrl='';
+
+function renderLibCats(){
+  const el=document.getElementById('libCats');
+  let html=`<div class="chips">
+    <button class="chip ${!libFilter.big&&!libFilter.small?'active':''}" data-all="1">全部</button>`+
+    BIGS.map(b=>`<button class="chip ${libFilter.big===b.id?'active':''}" data-big="${b.id}">${b.name}</button>`).join('')+
+    `</div>`;
+  if(libExpanded){
+    html+=`<div class="chips subcats">`+
+      SMALLS.map(s=>`<button class="chip ${libFilter.small===s.id?'active':''}" data-small="${s.id}">${s.name}</button>`).join('')+
+      `</div>`;
+  }
+  el.innerHTML=html;
+}
+document.getElementById('libCats').addEventListener('click',e=>{
+  const all=e.target.closest('[data-all]');
+  if(all){ libFilter={big:null,small:null}; libExpanded=null; renderLibCats(); renderLibList(); return; }
+  const big=e.target.closest('[data-big]');
+  if(big){
+    const id=big.dataset.big;
+    if(libFilter.big===id && libExpanded===id){ libExpanded=null; libFilter={big:id,small:null}; }
+    else { libFilter={big:id,small:null}; libExpanded=id; }
+    renderLibCats(); renderLibList(); return;
+  }
+  const sm=e.target.closest('[data-small]');
+  if(sm){
+    libFilter={big:libExpanded,small:sm.dataset.small};
+    renderLibCats(); renderLibList();
+  }
+});
+
+function renderLibList(){
+  let entries=Object.entries(db.ex);
+  if(libFilter.small) entries=entries.filter(([,ex])=>ex.small.includes(libFilter.small));
+  else if(libFilter.big) entries=entries.filter(([,ex])=>ex.big.includes(libFilter.big));
+
+  let html=`<div class="lib-hint">长按动作可修改 · 点右侧方框上传部位图 · 轻点播放视频</div>`;
+  if(!entries.length){
+    html+=`<div class="empty">${Object.keys(db.ex).length?'该分类下还没有动作':'还没有动作，点上方“＋ 导入”添加'}</div>`;
+  } else {
+    html+=entries.map(([id,ex])=>{
+      const tags=(ex.tags||[]).length
+        ? ex.tags.map(t=>`<span class="tag-pill">${esc(t)}</span>`).join('')
+        : `<span class="tag-pill muted">未加标签</span>`;
+      return `<div class="lib-item" data-id="${id}">
+        <div class="lib-main">
+          <div class="lib-name">${esc(ex.name)}</div>
+          <div class="lib-tags">${tags}</div>
+        </div>
+        <div class="lib-img">${ex.img?`<img src="${ex.img}" alt="">`:'＋'}</div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('libList').innerHTML=html;
 }
 
-document.getElementById('libBtn').onclick=()=>{ renderLib(); document.getElementById('libMask').classList.remove('hide'); };
-document.getElementById('libClose').onclick=()=>document.getElementById('libMask').classList.add('hide');
-document.getElementById('libMask').addEventListener('click',e=>{ if(e.target.id==='libMask') document.getElementById('libMask').classList.add('hide'); });
+function renderFormCats(){
+  document.getElementById('bigChips').innerHTML=BIGS.map(b=>
+    `<button class="chip ${formBig.has(b.id)?'active':''}" data-fbig="${b.id}">${b.name}</button>`).join('');
+  document.getElementById('smallChips').innerHTML=SMALLS.map(s=>
+    `<button class="chip ${formSmall.has(s.id)?'active':''}" data-fsmall="${s.id}">${s.name}</button>`).join('');
+}
+document.getElementById('bigChips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-fbig]'); if(!b) return;
+  const id=b.dataset.fbig;
+  formBig.has(id)?formBig.delete(id):formBig.add(id);
+  renderFormCats();
+});
+document.getElementById('smallChips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-fsmall]'); if(!b) return;
+  const id=b.dataset.fsmall;
+  formSmall.has(id)?formSmall.delete(id):formSmall.add(id);
+  renderFormCats();
+});
+
+function renderFormTags(){
+  document.getElementById('tagList').innerHTML=formTags.length
+    ? formTags.map((t,i)=>`<button class="chip" data-ftag="${i}">${esc(t)} ×</button>`).join('')
+    : '<span class="empty">暂无标签</span>';
+}
+function addFormTag(){
+  const inp=document.getElementById('tagInput');
+  const v=inp.value.trim();
+  if(!v) return;
+  formTags.push(v);
+  inp.value='';
+  renderFormTags();
+}
+document.getElementById('tagList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-ftag]'); if(!b) return;
+  formTags.splice(+b.dataset.ftag,1);
+  renderFormTags();
+});
+document.getElementById('tagAdd').onclick=addFormTag;
+document.getElementById('tagInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){ e.preventDefault(); addFormTag(); }
+});
+
+function renderImgPreview(){
+  document.getElementById('imgPreview').innerHTML=formImg
+    ? `<img src="${formImg}" alt="">` : '无';
+}
+document.getElementById('imgPick').onclick=()=>document.getElementById('imgFile').click();
+document.getElementById('imgFile').onchange=async e=>{
+  const f=e.target.files[0];
+  if(!f) return;
+  try{
+    formImg=await fileToDataURL(f,360,0.72);
+    renderImgPreview();
+  }catch(err){ alert('图片读取失败'); }
+  e.target.value='';
+};
+
+function openImport(id){
+  const ex=id?db.ex[id]:null;
+  if(id&&!ex) return;
+  editingExId=id||null;
+  formBig=new Set(ex?ex.big:[]);
+  formSmall=new Set(ex?ex.small:[]);
+  formTags=ex?[...ex.tags]:[];
+  formImg=ex?ex.img:null;
+  formPickedFile=null;
+  formVideo=ex?ex.video:null;
+  formCover=ex?ex.cover:null;
+  formOrigUrl=ex?videoUrl(ex.video):'';
+
+  document.getElementById('exName').value=ex?ex.name:'';
+  document.getElementById('exUrl').value=formOrigUrl;
+  document.getElementById('exFile').value='';
+  document.getElementById('fileHint').textContent=(ex&&ex.video&&ex.video.site==='local')?'已有本地视频':'未选择';
+  document.getElementById('tagInput').value='';
+  document.getElementById('imgFile').value='';
+  document.getElementById('importDeleteRow').style.display=ex?'':'none';
+  document.getElementById('importSave').textContent=ex?'保存修改':'保存动作';
+
+  renderFormCats(); renderFormTags(); renderImgPreview();
+
+  document.getElementById('importPanel').classList.remove('hide');
+  document.getElementById('libCats').classList.add('hide');
+  document.getElementById('libList').classList.add('hide');
+  document.getElementById('importToggle').textContent='返回';
+  document.querySelector('.lib-scroll').scrollTop=0;
+}
+
+function closeImportPanel(){
+  editingExId=null;
+  formPickedFile=null;
+  document.getElementById('importPanel').classList.add('hide');
+  document.getElementById('libCats').classList.remove('hide');
+  document.getElementById('libList').classList.remove('hide');
+  document.getElementById('importToggle').textContent='＋ 导入';
+  renderLibCats(); renderLibList();
+}
+
+document.getElementById('importToggle').onclick=()=>{
+  const panel=document.getElementById('importPanel');
+  if(panel.classList.contains('hide')) openImport(null);
+  else closeImportPanel();
+};
+document.getElementById('importCancel').onclick=closeImportPanel;
 
 document.getElementById('pickFile').onclick=()=>document.getElementById('exFile').click();
 document.getElementById('exFile').onchange=e=>{
-  pickedFile=e.target.files[0]||null;
-  document.getElementById('fileHint').textContent=pickedFile?pickedFile.name:'未选择';
+  formPickedFile=e.target.files[0]||null;
+  document.getElementById('fileHint').textContent=formPickedFile?formPickedFile.name:'未选择';
 };
 
-document.getElementById('exAdd').onclick=async ()=>{
+document.getElementById('importSave').onclick=async ()=>{
   const name=document.getElementById('exName').value.trim();
+  if(!name){ alert('请输入动作名称'); return; }
   const url=document.getElementById('exUrl').value.trim();
-  if(!name) return alert('请输入动作名称');
 
-  let video=null, cover=null;
-  if(pickedFile){
-    if(pickedFile.size>200*1024*1024) return alert('视频太大，请控制在 200MB 以内');
+  let video=formVideo, cover=formCover;
+  if(formPickedFile){
+    if(formPickedFile.size>200*1024*1024){ alert('视频太大，请控制在 200MB 以内'); return; }
     try{
       const key='v'+Date.now()+Math.random().toString(36).slice(2,6);
-      await idbPut(key,pickedFile);
-      cover=await makeThumb(pickedFile);
+      await idbPut(key,formPickedFile);
+      cover=await makeThumb(formPickedFile);
       video={site:'local',key};
-    }catch(err){ return alert('本地视频保存失败：'+err.message); }
-  } else if(url){
-    if(!/^https?:\/\//i.test(url)) return alert('链接请以 http:// 或 https:// 开头');
-    video=parseLink(url);
+    }catch(err){ alert('本地视频保存失败：'+err.message); return; }
+  } else {
+    if(url && url!==formOrigUrl){
+      if(!/^https?:\/\//i.test(url)){ alert('链接请以 http:// 或 https:// 开头'); return; }
+      video=parseLink(url);
+      cover=null;
+    } else if(!url && formOrigUrl){
+      video=null; cover=null;
+    }
   }
 
-  const id='e'+Date.now();
-  db.ex[id]={name,video,cover};
+  const id=editingExId||('e'+Date.now());
+  const prevNotes=(editingExId&&db.ex[editingExId])?db.ex[editingExId].notes:'';
+  db.ex[id]={
+    name,
+    video,
+    cover,
+    big:[...formBig],
+    small:[...formSmall],
+    tags:[...formTags],
+    img:formImg,
+    notes:prevNotes
+  };
   save();
-  document.getElementById('exName').value='';
-  document.getElementById('exUrl').value='';
-  document.getElementById('exFile').value='';
-  document.getElementById('fileHint').textContent='未选择';
-  pickedFile=null;
-  renderLib(); renderPlan();
+  closeImportPanel();
+  renderPlan();
+  renderCal();
 };
 
-document.getElementById('exList').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-del]');
-  if(!b) return;
-  const id=b.dataset.del;
+document.getElementById('importDelete').onclick=async ()=>{
+  if(!editingExId) return;
+  if(!confirm('确定删除这个动作吗？')) return;
+  const id=editingExId;
   const ex=db.ex[id];
-  if(ex?.video?.site==='local'&&ex.video.key){ try{ await idbDel(ex.video.key); }catch(err){} }
+  if(ex&&ex.video&&ex.video.site==='local'&&ex.video.key){
+    try{ await idbDel(ex.video.key); }catch(err){}
+  }
   delete db.ex[id];
   for(const d of Object.keys(db.plans)){
     for(const [k] of SECTIONS){
       db.plans[d][k]=(db.plans[d][k]||[]).filter(it=>it.id!==id);
     }
   }
-  save(); renderLib(); renderPlan(); renderCal();
+  save();
+  closeImportPanel();
+  renderPlan();
+  renderCal();
+};
+
+/* 动作库打开/关闭 */
+document.getElementById('libBtn').onclick=()=>{
+  document.getElementById('libMask').classList.remove('hide');
+  renderLibCats(); renderLibList();
+  document.getElementById('importPanel').classList.add('hide');
+  document.getElementById('libCats').classList.remove('hide');
+  document.getElementById('libList').classList.remove('hide');
+  document.getElementById('importToggle').textContent='＋ 导入';
+};
+document.getElementById('libClose').onclick=()=>{
+  document.getElementById('libMask').classList.add('hide');
+  closeImportPanel();
+};
+document.getElementById('libMask').addEventListener('click',e=>{
+  if(e.target.id==='libMask'){ document.getElementById('libMask').classList.add('hide'); closeImportPanel(); }
 });
+
+/* 长按编辑 / 短按播放 / 方框上传图 */
+let lpTimer=null, lpStart=null, lpFiredAt=0;
+const libListEl=document.getElementById('libList');
+libListEl.addEventListener('contextmenu',e=>e.preventDefault());
+libListEl.addEventListener('pointerdown',e=>{
+  const item=e.target.closest('.lib-item');
+  if(!item) return;
+  if(e.target.closest('.lib-img')) return;
+  lpStart={x:e.clientX,y:e.clientY};
+  clearTimeout(lpTimer);
+  lpTimer=setTimeout(()=>{
+    lpFiredAt=Date.now();
+    openImport(item.dataset.id);
+  },550);
+});
+libListEl.addEventListener('pointermove',e=>{
+  if(!lpStart) return;
+  if(Math.abs(e.clientX-lpStart.x)>10||Math.abs(e.clientY-lpStart.y)>10){
+    clearTimeout(lpTimer); lpStart=null;
+  }
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>{
+  libListEl.addEventListener(ev,()=>{ clearTimeout(lpTimer); lpStart=null; });
+});
+
+let quickImgTarget=null;
+const quickImgFile=document.getElementById('quickImgFile');
+libListEl.addEventListener('click',e=>{
+  const item=e.target.closest('.lib-item');
+  if(!item) return;
+  if(e.target.closest('.lib-img')){
+    quickImgTarget=item.dataset.id;
+    quickImgFile.click();
+    return;
+  }
+  if(Date.now()-lpFiredAt<900) return;
+  openVideo(item.dataset.id);
+});
+quickImgFile.onchange=async e=>{
+  const f=e.target.files[0];
+  if(!f||!quickImgTarget) return;
+  try{
+    const data=await fileToDataURL(f,360,0.72);
+    if(db.ex[quickImgTarget]){ db.ex[quickImgTarget].img=data; save(); renderLibList(); }
+  }catch(err){ alert('图片读取失败'); }
+  e.target.value='';
+  quickImgTarget=null;
+};
 
 /* ---------- 月份切换 ---------- */
 document.getElementById('prev').onclick=()=>{ cur=new Date(cur.getFullYear(),cur.getMonth()-1,1); renderCal(); };
