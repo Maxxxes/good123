@@ -1704,3 +1704,69 @@ body{transition:background .25s ease,color .25s ease}
   };
 })();
 /* ===== 分享/私人双模式补丁 结束 ===== */
+/* ===== 饮水与身体卡片折叠补丁 开始 ===== */
+(function(){
+  const dash = document.getElementById('upDash');
+  if(!dash || document.getElementById('upHealthToggle')) return;
+
+  const style = document.createElement('style');
+  style.textContent = `
+#upDash.up-collapsed{ display:none !important; }
+.up-health-toggle{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  width:100%; padding:9px 13px; margin:0 0 12px;
+  background:var(--card); border:1px solid var(--surface); border-radius:14px;
+  color:var(--text); font-size:12px; font-weight:600;
+  box-shadow:0 3px 10px rgba(0,0,0,.04);
+  text-align:left;
+}
+.up-health-toggle:active{ transform:scale(.99); background:var(--surface); }
+.up-health-summary{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-width:0; }
+.up-health-arrow{ color:var(--muted); font-size:11px; flex:none; margin-left:auto; white-space:nowrap; }
+`;
+  document.head.appendChild(style);
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.id = 'upHealthToggle';
+  toggle.className = 'up-health-toggle';
+  dash.parentNode.insertBefore(toggle, dash);
+
+  function getKey(){
+    try{ return (typeof sel !== 'undefined' && sel) ? sel : fmt(new Date()); }
+    catch(e){ return fmt(new Date()); }
+  }
+
+  function updateBar(){
+    const key = getKey();
+    const target = (db.profile && db.profile.targetWater) || 8;
+    const water = (db.water && Number(db.water[key])) || 0;
+    const logs = db.bodyLogs || [];
+    const last = logs.length ? logs[logs.length - 1] : null;
+    const weightText = (last && last.weight) ? (last.weight + 'kg') : '--';
+    const isCollapsed = dash.classList.contains('up-collapsed');
+    toggle.innerHTML = `
+      <span class="up-health-summary">
+        <span>💧 饮水 ${water}/${target} 杯</span>
+        <span>⚖️ 体重 ${weightText}</span>
+      </span>
+      <span class="up-health-arrow">${isCollapsed ? '▾ 展开' : '▴ 收起'}</span>
+    `;
+  }
+
+  const saved = localStorage.getItem('fitness-up-dash-collapsed');
+  const startCollapsed = saved === null ? true : saved === '1';
+  dash.classList.toggle('up-collapsed', startCollapsed);
+
+  toggle.onclick = ()=>{
+    const collapsed = dash.classList.toggle('up-collapsed');
+    localStorage.setItem('fitness-up-dash-collapsed', collapsed ? '1' : '0');
+    updateBar();
+  };
+
+  updateBar();
+
+  new MutationObserver(()=>updateBar()).observe(dash, {childList:true, subtree:true});
+  document.addEventListener('click', ()=>setTimeout(updateBar, 60), true);
+})();
+/* ===== 饮水与身体卡片折叠补丁 结束 ===== */
