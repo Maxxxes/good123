@@ -1511,7 +1511,6 @@ body{transition:background .25s ease,color .25s ease}
   } else if(localStorage.getItem('fitness-owner-flag') === '1'){
     isGuestMode = false;
   } else {
-    // 第一次加载这个补丁时判断：已有数据 = 主人；空白 = 新访客
     if(dbHasData() || hasOwnerSignals()){
       localStorage.setItem('fitness-owner-flag', '1');
       isGuestMode = false;
@@ -1550,11 +1549,21 @@ body{transition:background .25s ease,color .25s ease}
     nodes.forEach(node=>{
       let t = node.nodeValue;
       if(!t) return;
-      let changed = false;
+      let next = t;
       textPairs.forEach(([a,b])=>{
-        if(t.includes(a)){ t = t.split(a).join(b); changed = true; }
+        if(next.includes(a)) next = next.split(a).join(b);
       });
-      if(changed) node.nodeValue = t;
+      if(next !== t) node.nodeValue = next;
+    });
+  }
+
+  let scheduled = false;
+  function scheduleNeutralize(){
+    if(scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(()=>{
+      scheduled = false;
+      neutralizeUI();
     });
   }
 
@@ -1582,10 +1591,6 @@ body{transition:background .25s ease,color .25s ease}
       if(el) replaceTextIn(el);
     });
 
-    const lianyuMask = document.getElementById('lianyuMask');
-    if(lianyuMask) replaceTextIn(lianyuMask);
-
-    // 快捷按钮里实际发给 AI 的句子也中性化
     document.querySelectorAll('#lianyuQuick [data-quick]').forEach(b=>{
       if(b.dataset.quick.includes('哄哄我')){
         b.dataset.quick = b.dataset.quick.replace('不想练，哄哄我。', '今天不太想练，给我一点动力。');
@@ -1595,21 +1600,23 @@ body{transition:background .25s ease,color .25s ease}
       }
     });
 
-    // 默认头像 🐶 换成 🤖
     document.querySelectorAll('.wx-avatar, #setAvatarDogPreview').forEach(el=>{
       if(el.children.length === 0 && el.textContent.trim() === '🐶'){
         el.textContent = '🤖';
       }
     });
     const dogPreview = document.getElementById('setAvatarDogPreview');
-    if(dogPreview && !dogPreview.querySelector('img')) dogPreview.textContent = '🤖';
+    if(dogPreview && !dogPreview.querySelector('img') && dogPreview.textContent.trim() !== '🤖'){
+      dogPreview.textContent = '🤖';
+    }
 
     const nickInput = document.getElementById('lianyuNickInput');
-    if(nickInput) nickInput.placeholder = '训练搭子';
+    if(nickInput && nickInput.placeholder === '小狗') nickInput.placeholder = '训练搭子';
     const memInput = document.getElementById('aiMemory');
-    if(memInput) memInput.placeholder = memInput.placeholder.replace(/小狗/g, '训练搭子');
+    if(memInput && memInput.placeholder && memInput.placeholder.includes('小狗')){
+      memInput.placeholder = memInput.placeholder.replace(/小狗/g, '训练搭子');
+    }
 
-    // 添加到主屏幕的名称也不要私人标题
     const mLink = document.querySelector('link[rel="manifest"]');
     if(mLink && mLink.href.includes(encodeURIComponent('恋与肌肉'))){
       mLink.href = mLink.href.split(encodeURIComponent('恋与肌肉')).join(encodeURIComponent('训练搭子'));
@@ -1621,10 +1628,9 @@ body{transition:background .25s ease,color .25s ease}
   }
 
   neutralizeUI();
-  new MutationObserver(()=>neutralizeUI()).observe(document.body, {childList:true, subtree:true});
-  document.addEventListener('click', ()=>setTimeout(neutralizeUI, 30), true);
+  new MutationObserver(scheduleNeutralize).observe(document.body, {childList:true, subtree:true});
+  document.addEventListener('click', ()=>setTimeout(scheduleNeutralize, 60), true);
 
-  // prompt 里的小狗文案
   const origPrompt = window.prompt;
   window.prompt = function(msg, def){
     if(isGuestMode && typeof msg === 'string'){
@@ -1634,8 +1640,6 @@ body{transition:background .25s ease,color .25s ease}
     return origPrompt.call(window, msg, def);
   };
 
-  // 拦截 AI 请求，把默认“小狗/恋与肌肉”提示词中性化
-  // 保留访客自己填的人设/记忆/角色卡
   const origFetch = window.fetch;
   window.fetch = function(input, init){
     try{
@@ -1664,7 +1668,7 @@ body{transition:background .25s ease,color .25s ease}
         }
       }
     }catch(e){}
-    return origFetch.call(this, input, init);
+    return origFetch.call(window, input, init);
   };
 })();
 /* ===== 分享/私人双模式补丁 结束 ===== */
