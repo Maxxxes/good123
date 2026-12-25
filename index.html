@@ -32,57 +32,94 @@ body{
   background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;
 }
 .hide{display:none!important}
-.wrap{max-width:680px;margin:0 auto;padding:16px 16px 40px}
+.wrap{max-width:680px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
 h1{font-size:18px;margin:0;font-weight:700}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
 .top-left{display:flex;align-items:center;gap:8px;min-width:0}
 .top-right{display:flex;gap:8px;flex:none}
-.backup-hint{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px}
-.backup-actions{display:flex;flex-direction:column;gap:10px}
 button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 .theme-btn{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--sub);background:var(--card);white-space:nowrap}
 .mini-btn{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--text);background:var(--bg);white-space:nowrap}
-.card{background:var(--card);border:1px solid var(--surface);border-radius:16px;padding:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--surface);border-radius:20px;padding:14px;margin-bottom:14px;box-shadow:0 6px 20px rgba(59,57,54,.06);transition:box-shadow .25s ease}
 .month{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-weight:600;font-size:15px}
 .month button{background:var(--surface);border-radius:8px;padding:5px 12px;color:var(--text)}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .wd{text-align:center;font-size:12px;color:var(--muted);padding:4px 0}
-.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;position:relative;font-size:14px;color:var(--text);background:transparent}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:12px;position:relative;font-size:14px;color:var(--text);background:transparent;transition:background .2s ease,transform .14s ease}
 .cell.other{color:var(--line)}
 .cell:hover{background:var(--surface)}
-.cell.sel{background:var(--accent);color:var(--on-accent)}
+.cell.sel{background:var(--accent);color:var(--on-accent);box-shadow:0 4px 12px rgba(0,0,0,.16)}
 .cell.has::after{content:"";position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--muted)}
 .cell.sel.has::after{background:var(--on-accent)}
-.cell .mood-dot{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
-.cell.sel .mood-dot{box-shadow:0 0 0 1px rgba(0,0,0,.15)}
-.sec-title{font-size:13px;color:var(--muted);margin:16px 0 8px;letter-spacing:.5px}
-.empty{color:var(--line);font-size:13px;padding:6px 0}
-.btn{background:var(--accent);color:var(--on-accent);border-radius:10px;padding:9px 16px;font-size:14px}
+.cell .mood-dot{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;display:block;box-shadow:0 0 0 2px rgba(255,255,255,.75),0 0 8px currentColor}
+.cell.sel .mood-dot{box-shadow:0 0 0 2px rgba(0,0,0,.15),0 0 8px currentColor}
+.sec-title{font-size:13px;color:var(--muted);margin:16px 0 8px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.sec-title .sec-count{font-size:11px;font-weight:400;padding:1px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--surface);color:var(--sub)}
+.empty{color:var(--line);font-size:13px;padding:8px 0;line-height:1.6}
+.btn{background:var(--accent);color:var(--on-accent);border-radius:10px;padding:9px 16px;font-size:14px;transition:transform .14s ease,box-shadow .2s ease,background .2s ease,opacity .2s ease}
+.btn:active{transform:scale(.96)}
 .btn.ghost{background:var(--surface);color:var(--text)}
 .btn.ghost.active{background:var(--accent);color:var(--on-accent)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:var(--bg);border:1px solid var(--surface);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--text)}
-.chip:active{background:var(--surface)}
+.chip{background:var(--bg);border:1px solid var(--surface);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--text);transition:transform .14s ease,background .2s ease}
+.chip:active{background:var(--surface);transform:scale(.96)}
 .chip.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .chip.import-toggle{border-style:dashed;color:var(--sub);background:transparent}
-.tag-pill{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:11px;color:var(--sub);background:var(--card);line-height:1.5}
-.tag-pill.muted{color:var(--muted)}
-.tag-pill .wt{color:var(--accent);font-weight:700}
-.start-train-btn{width:100%;background:var(--accent);color:var(--on-accent);border-radius:16px;padding:15px;font-size:16px;font-weight:700;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.tag-pill{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:11px;color:var(--sub);background:var(--card);line-height:1.5;transition:transform .16s cubic-bezier(.2,1.4,.4,1),box-shadow .2s ease,filter .2s ease}
+.tag-pill .wt{color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* 今日概览 + 开始按钮 */
+.today-overview{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;
+}
+.ov-item{
+  background:var(--card);border:1px solid var(--surface);border-radius:14px;padding:9px 10px;text-align:center;
+  box-shadow:0 3px 10px rgba(0,0,0,.03);
+}
+.ov-item b{display:block;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text)}
+.ov-item span{font-size:10px;color:var(--muted);margin-top:2px;display:block}
+.start-train-btn{
+  width:100%;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 78%,#fff));
+  color:var(--on-accent);border-radius:18px;padding:14px 16px;margin-bottom:14px;text-align:left;
+  box-shadow:0 6px 18px rgba(59,57,54,.16);
+  animation:breatheGlow 3.2s ease-in-out infinite;
+  transition:transform .14s ease,box-shadow .2s ease;
+}
+.start-train-btn:active{transform:scale(.98)}
+.start-train-main{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:800;letter-spacing:.4px}
+.start-train-sub{font-size:11px;opacity:.82;margin-top:4px;font-weight:400}
+@keyframes breatheGlow{
+  0%,100%{box-shadow:0 6px 18px rgba(59,57,54,.16)}
+  50%{box-shadow:0 11px 28px rgba(59,57,54,.28)}
+}
 .mood-line{margin:-2px 0 8px}
 
 /* 动作行 */
 .rows{display:flex;flex-direction:column;gap:8px}
 .row-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
-.row-item{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;background:var(--bg);border:1px solid var(--surface);border-radius:14px;position:relative}
-.row-item:active{background:var(--surface)}
+.row-item{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 18px;background:var(--bg);border:1px solid var(--surface);border-radius:16px;position:relative;overflow:hidden;transition:background .2s ease,transform .14s ease}
+.row-item:active{background:var(--surface);transform:scale(.99)}
+.row-item[data-sec="warmup"]::before,
+.row-item[data-sec="main"]::before,
+.row-item[data-sec="cooldown"]::before{
+  content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;
+}
+.row-item[data-sec="warmup"]::before{background:#d9a066}
+.row-item[data-sec="main"]::before{background:var(--accent)}
+.row-item[data-sec="cooldown"]::before{background:#7a8a82}
 .row-text{flex:1;min-width:0}
 .row-name{font-size:15px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row-vid{width:56px;height:56px;border-radius:10px;background:var(--surface);flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.row-vid{width:56px;height:56px;border-radius:12px;background:var(--surface);flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;box-shadow:0 3px 10px rgba(0,0,0,.08)}
 .row-vid img{width:100%;height:100%;object-fit:cover;display:block}
 .row-vid .play{color:var(--on-accent);font-size:16px;opacity:.85}
 .row-vid.empty .play{color:var(--muted)}
-.row-del{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+.row-vid::after{
+  content:"▶";position:absolute;right:3px;bottom:3px;width:18px;height:18px;border-radius:50%;
+  background:rgba(0,0,0,.45);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;
+  opacity:.9;pointer-events:none;
+}
+.row-vid.empty::after{background:rgba(0,0,0,.18)}
+.row-del{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:3}
 
 /* 弹窗 */
 .mask{position:fixed;inset:0;background:rgba(60,60,60,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:100}
@@ -90,9 +127,15 @@ button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 #pickMask{z-index:320}
 #setDetailMask{z-index:350}
 #speedMask{z-index:350}
-#confirmMask{z-index:400}
-.modal{background:var(--card);border-radius:18px;width:100%;max-width:520px;overflow:hidden;max-height:90vh;display:flex;flex-direction:column}
+#confirmMask{z-index:650}
+.modal{background:var(--card);border-radius:20px;width:100%;max-width:520px;overflow:hidden;max-height:90vh;display:flex;flex-direction:column}
 .modal.small{max-width:440px}
+.mask:not(.hide){animation:maskFade .18s ease both}
+.mask:not(.hide) .modal,.mask:not(.hide) .ai-chat-box,.mask:not(.hide) .lianyu-box{
+  animation:modalPop .22s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes maskFade{from{opacity:0}to{opacity:1}}
+@keyframes modalPop{from{opacity:0;transform:translateY(14px) scale(.975)}to{opacity:1;transform:none}}
 .modal .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:10px;flex:none}
 .modal .bar span{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .modal .bar a{color:var(--text);font-size:12px;text-decoration:none;border:1px solid var(--line);padding:5px 10px;border-radius:8px;white-space:nowrap}
@@ -160,12 +203,12 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
 .subcats .chip{font-size:12px;padding:4px 11px;border-style:dashed;color:var(--sub);background:transparent}
 .subcats .chip.active{background:var(--muted);border-color:var(--muted);border-style:solid;color:var(--on-accent);font-weight:600}
 .lib-hint{font-size:11px;color:var(--muted);margin:6px 0 8px}
-.lib-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--surface);border-radius:14px;margin-bottom:8px;user-select:none;-webkit-user-select:none}
-.lib-item:active{background:var(--surface)}
+.lib-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--surface);border-radius:14px;margin-bottom:8px;user-select:none;-webkit-user-select:none;transition:transform .12s ease,background .2s ease}
+.lib-item:active{background:var(--surface);transform:scale(.99)}
 .lib-main{flex:1;min-width:0}
 .lib-name{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lib-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.lib-img{width:56px;height:56px;border-radius:10px;background:var(--surface);border:1px dashed var(--line);flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:18px}
+.lib-img{width:56px;height:56px;border-radius:12px;background:var(--surface);border:1px dashed var(--line);flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:18px}
 .lib-img img{width:100%;height:100%;object-fit:cover;display:block}
 .import-panel{background:var(--bg);border:1px solid var(--surface);border-radius:14px;padding:12px;margin-top:4px}
 .img-preview{width:46px;height:46px;border-radius:10px;border:1px solid var(--surface);background:var(--card);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:11px;color:var(--muted);flex:none}
@@ -190,7 +233,7 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
 .swatches i{width:14px;height:14px;border-radius:4px;display:block;border:1px solid rgba(0,0,0,.06)}
 
 /* toast */
-.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:var(--accent);color:var(--on-accent);padding:10px 18px;border-radius:999px;font-size:13px;z-index:500;opacity:0;transition:.25s;pointer-events:none;max-width:82%;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--accent);color:var(--on-accent);padding:10px 18px;border-radius:999px;font-size:13px;z-index:700;opacity:0;transition:.25s;pointer-events:none;max-width:82%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* 方案 */
@@ -198,6 +241,7 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
 .tpl-head{display:flex;align-items:center;gap:8px;width:100%;padding:11px 12px;text-align:left}
 .tpl-name{flex:1;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tpl-arrow{color:var(--muted);font-size:12px}
+.tpl-del{width:24px;height:24px;border-radius:50%;background:var(--surface);color:var(--sub);font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
 .tpl-content{max-height:240px;overflow-y:auto;padding:0 12px 12px;border-top:1px solid var(--surface);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;contain:content}
 .tpl-content .sec-title{margin:12px 0 8px}
 .tpl-confirm{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
@@ -211,14 +255,33 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
 
 /* 训练播放器 */
 .train-mask{background:rgba(20,20,20,.92);z-index:250;padding:0;align-items:stretch}
-.train-box{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.train-box{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden;isolation:isolate}
+.train-box::before{
+  content:"";position:absolute;inset:-30px;z-index:0;pointer-events:none;
+  background-image:var(--train-bg,none);
+  background-size:cover;background-position:center;
+  filter:blur(30px);opacity:.22;transform:scale(1.12);
+  transition:opacity .35s ease;
+}
+.train-box[data-phase="rest"]::before{opacity:.12}
+.train-box[data-phase="counting"]::before{opacity:.26}
 .train-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--surface);flex:none;gap:8px;position:relative;z-index:40}
 .train-header .t-title{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .train-header .t-close{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--sub);background:var(--card)}
-.train-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:center}
-.train-big{font-size:clamp(64px,18vw,120px);font-weight:800;line-height:1;letter-spacing:-2px}
+.train-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:center;position:relative;z-index:1}
+.train-big{font-size:clamp(64px,18vw,120px);font-weight:800;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums;transition:transform .12s ease}
+.train-big.pulse{animation:numPulse .28s ease}
+@keyframes numPulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
 .train-sub{font-size:13px;color:var(--muted);margin-top:10px}
-.train-cover{width:min(86vw,420px);aspect-ratio:16/9;border-radius:16px;background:var(--surface);overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:14px}
+.train-ring-wrap{position:relative;width:min(72vw,260px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.train-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.train-ring .ring-track{fill:none;stroke:var(--surface);stroke-width:10}
+.train-ring .ring-fill{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .12s linear,stroke .25s ease}
+.train-ring .ring-fill.rest{stroke:#6e7c87}
+.train-ring .ring-fill.warm{stroke:#d9a066}
+.train-ring-center{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.train-ring-center .train-big{font-size:clamp(56px,16vw,96px)}
+.train-cover{width:min(86vw,420px);aspect-ratio:16/9;border-radius:20px;background:rgba(255,255,255,.35);overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:14px;box-shadow:0 12px 32px rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .train-cover img{width:100%;height:100%;object-fit:cover;display:block}
 .train-cover .play{font-size:34px;color:var(--muted)}
 .cover-nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:56px;border-radius:10px;background:rgba(0,0,0,.35);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;z-index:5}
@@ -231,7 +294,7 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
 .train-progress-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .12s linear}
 .train-prog-text{font-size:11px;color:var(--muted);margin-top:6px;text-align:center}
 .train-footer{flex:none;padding:10px 16px 16px;display:flex;justify-content:flex-end;gap:10px;position:relative;z-index:40}
-.train-footer .btn{padding:12px 22px;font-size:15px;font-weight:700}
+.train-footer .btn{padding:13px 26px;font-size:15px;font-weight:700;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.16)}
 .pause-panel{position:absolute;inset:0;background:rgba(241,239,233,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:50;text-align:center;overflow-y:auto}
 .pause-title{font-size:20px;font-weight:800;margin-bottom:6px}
 .pause-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
@@ -241,8 +304,43 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
 .pause-actions .btn.danger{background:#8a4b4b;color:#fff}
 .pause-actions .btn.add-time{background:#6e7c87;color:#fff}
 .pause-actions .btn.skip{background:#7a8a82;color:#fff}
+
+/* 暂停面板：上一组 / 播放继续 / 下一组 同一行经典图标 */
+.pause-ctrl-row{
+  grid-column:1 / 3;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  width:100%;
+  max-width:420px;
+  margin:0 auto 8px;
+  padding:4px 0;
+}
+.pause-ctrl-row .btn{
+  width:62px;
+  height:54px;
+  padding:0!important;
+  margin:0;
+  flex:0 0 auto;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+  line-height:1;
+  font-weight:700;
+  box-shadow:0 4px 12px rgba(0,0,0,.14);
+}
+.pause-ctrl-row .btn.player-play{
+  width:74px;
+  height:62px;
+  font-size:28px;
+}
+.pause-ctrl-row .btn:active{transform:scale(.94)}
 .remain-panel{position:absolute;inset:0;background:var(--bg);z-index:60;display:flex;flex-direction:column}
-.remain-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--surface);flex:none;background:var(--bg);position:relative;z-index:1}
+.remain-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--surface);flex:none;background:var(--bg);position:relative;z-index:2}
 .remain-head span{font-weight:700}
 .remain-body{flex:1;overflow-y:auto;padding:12px 16px 20px;-webkit-overflow-scrolling:touch}
 .remain-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--surface);border-radius:12px;margin-bottom:8px}
@@ -256,10 +354,10 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
 .summary-mask{background:rgba(20,20,20,.92);z-index:260;padding:0;align-items:stretch}
 .summary-box{width:100%;height:100%;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
 .done-view{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:2;cursor:pointer}
-.done-text{font-size:22px;font-weight:800;line-height:1.5;max-width:320px}
+.done-text{font-size:22px;font-weight:800;line-height:1.5;max-width:320px;background:linear-gradient(135deg,#3b3936,#6f6c66);-webkit-background-clip:text;background-clip:text;color:transparent}
 .fireworks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.fireworks i{position:absolute;width:6px;height:6px;border-radius:50%;opacity:0;animation:fw 1.8s ease-out infinite}
-@keyframes fw{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.fireworks i.fw-soft{position:absolute;width:7px;height:7px;border-radius:50%;opacity:0;box-shadow:0 0 10px currentColor;animation:fwSoft 2.4s ease-out infinite}
+@keyframes fwSoft{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.95}100%{transform:translate(var(--dx),var(--dy)) scale(1.15);opacity:0}}
 .summary-view{position:absolute;inset:0;background:var(--bg);z-index:3;display:flex;flex-direction:column;overflow:hidden}
 .summary-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--surface);flex:none}
 .summary-body{flex:1;overflow-y:auto;padding:14px 16px 24px;-webkit-overflow-scrolling:touch}
@@ -269,26 +367,35 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
 .summary-ex .s-meta{color:var(--muted);font-size:12px;text-align:right}
 .summary-ex .s-meta .wt{color:var(--accent);font-weight:700}
 .mood-row{display:flex;gap:6px;margin:10px 0}
-.mood-btn{flex:1;border-radius:12px;padding:10px 4px;font-size:12px;font-weight:600;color:#fff;border:2px solid transparent;text-align:center}
-.mood-btn.on{border-color:var(--accent);transform:translateY(-1px)}
-.mood-btn[data-mood="dead"]{background:#5f5f5f}
-.mood-btn[data-mood="tired"]{background:#7a7a6a}
-.mood-btn[data-mood="ok"]{background:#8a9a8a}
-.mood-btn[data-mood="good"]{background:#b08a5a}
-.mood-btn[data-mood="great"]{background:#c77d9a}
+.mood-btn{flex:1;border-radius:16px;padding:12px 4px;font-size:12px;font-weight:700;color:#fff;border:2px solid transparent;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.1);transition:transform .16s cubic-bezier(.2,1.4,.4,1),box-shadow .2s ease,filter .2s ease}
+.mood-btn.on{transform:translateY(-4px) scale(1.06);box-shadow:0 0 0 3px rgba(255,255,255,.85),0 8px 20px rgba(0,0,0,.2),0 0 18px var(--mood-glow,rgba(199,125,154,.55));filter:saturate(1.15) brightness(1.05)}
+.mood-btn[data-mood="dead"]{background:#5f5f5f;--mood-glow:rgba(95,95,95,.55)}
+.mood-btn[data-mood="tired"]{background:#7a7a6a;--mood-glow:rgba(122,122,106,.55)}
+.mood-btn[data-mood="ok"]{background:#8a9a8a;--mood-glow:rgba(138,154,138,.55)}
+.mood-btn[data-mood="good"]{background:#b08a5a;--mood-glow:rgba(176,138,90,.55)}
+.mood-btn[data-mood="great"]{background:#c77d9a;--mood-glow:rgba(199,125,154,.55)}
 .set-detail-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px}
 .set-detail-row .lbl{width:46px;flex:none;color:var(--muted)}
 .set-detail-row input{flex:1;padding:7px 9px}
+.backup-hint{font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:10px}
+.backup-actions{display:flex;flex-direction:column;gap:10px}
+.dog-comment-toast{
+  position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);
+  background:rgba(59,57,54,.9);color:#fff;padding:10px 16px;border-radius:16px;
+  font-size:13px;z-index:710;opacity:0;transition:.25s ease;max-width:84%;text-align:center;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.22);
+}
+.dog-comment-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div class="top-left">
-      <h1>训练计划</h1>
+      <h1 id="mainTitle">训练计划</h1>
       <button class="theme-btn" id="themeBtn">暖砂 ◐</button>
     </div>
-   <div class="top-right">
+    <div class="top-right">
       <button class="btn ghost" id="backupBtn">备份</button>
       <button class="btn ghost" id="libBtn">动作库</button>
     </div>
@@ -304,7 +411,19 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
     <div class="grid" id="calGrid"></div>
   </div>
 
-  <button class="start-train-btn" id="startTrainBtn">开始训练</button>
+  <div class="today-overview" id="todayOverview">
+    <div class="ov-item"><b id="ovActs">0</b><span>今日动作</span></div>
+    <div class="ov-item"><b id="ovSets">0</b><span>总组数</span></div>
+    <div class="ov-item"><b id="ovStreak">0</b><span>连续打卡天</span></div>
+  </div>
+
+  <button class="start-train-btn" id="startTrainBtn">
+    <div class="start-train-main">
+      <span>开始训练</span>
+      <span id="startTrainMeta" style="font-size:12px;font-weight:500;opacity:.85">约 0 分钟</span>
+    </div>
+    <div class="start-train-sub" id="startTrainSub">今日暂无计划 · 先排一下吧</div>
+  </button>
 
   <div class="card plan-card" id="planCard"></div>
 </div>
@@ -497,23 +616,6 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
   </div>
 </div>
 
-<!-- 数据备份 -->
-<div class="mask hide" id="backupMask">
-  <div class="modal small">
-    <div class="bar">
-      <span>数据备份</span>
-      <button class="btn ghost" id="backupClose">关闭</button>
-    </div>
-    <div class="modal-body">
-      <div class="backup-hint">导出会保存动作库、计划、方案和心情日记；本地视频文件本身不会导出，换设备后本地视频需要重新添加。</div>
-      <div class="backup-actions">
-        <button class="btn" id="exportBackupBtn">导出 JSON 备份</button>
-        <button class="btn ghost" id="importBackupBtn">导入 JSON 备份</button>
-      </div>
-      <input type="file" id="importBackupFile" accept="application/json,.json" hidden>
-    </div>
-  </div>
-</div>
 <!-- 通用确认 -->
 <div class="mask hide" id="confirmMask">
   <div class="modal small">
@@ -533,6 +635,7 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
   <div class="train-box" id="trainBox">
     <div class="train-header">
       <span class="t-title" id="trainTitle">训练中</span>
+      <button class="t-close" id="aiTrainBtn" type="button" style="margin-left:auto">💬 AI</button>
       <button class="t-close" id="trainCloseBtn">退出</button>
     </div>
     <div class="train-body" id="trainBody"></div>
@@ -606,12 +709,34 @@ textarea{min-height:86px;resize:vertical;line-height:1.6}
         <div class="row-btns">
           <button class="btn" id="saveLogBtn">保存今日记录</button>
         </div>
+        <div class="row-btns">
+          <button class="btn ghost" id="aiAfterBtn">和 TA 聊聊</button>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
+<!-- 数据备份 -->
+<div class="mask hide" id="backupMask">
+  <div class="modal small">
+    <div class="bar">
+      <span>数据备份</span>
+      <button class="btn ghost" id="backupClose">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="backup-hint">导出包含动作库、计划、方案、心情日记，以及 AI 人设/长期记忆/聊天记录/小狗备注/头像/壁纸/BaseURL/模型名。为了安全，**不会导出 API Key**。本地视频文件本身不会导出，换设备后本地视频需要重新添加。</div>
+      <div class="backup-actions">
+        <button class="btn" id="exportBackupBtn">导出 JSON 备份</button>
+        <button class="btn ghost" id="importBackupBtn">导入 JSON 备份</button>
+      </div>
+      <input type="file" id="importBackupFile" accept="application/json,.json" hidden>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
+<div class="dog-comment-toast" id="dogCommentToast"></div>
 
 <input type="file" id="quickImgFile" accept="image/*" hidden>
 <input type="file" id="videoCoverFile" accept="image/*" hidden>
@@ -657,7 +782,16 @@ function toast(msg){
   el.textContent=msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>el.classList.remove('show'),1800);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),1900);
+}
+let dogToastTimer=null;
+function showDogComment(msg){
+  const el=document.getElementById('dogCommentToast');
+  if(!el) return;
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(dogToastTimer);
+  dogToastTimer=setTimeout(()=>el.classList.remove('show'),2800);
 }
 
 /* ---------- 主题 ---------- */
@@ -825,12 +959,13 @@ function renderCal(){
     const log=db.logs[key];
     const mood=log&&log.mood;
     const moodColor=mood?MOOD_COLORS[mood]:null;
-    html+=`<button class="cell ${key===sel?'sel':''} ${has?'has':''}" data-key="${key}">${d}${moodColor?`<span class="mood-dot" style="background:${moodColor}"></span>`:''}</button>`;
+    html+=`<button class="cell ${key===sel?'sel':''} ${has?'has':''}" data-key="${key}">${d}${moodColor?`<span class="mood-dot" style="background:${moodColor};color:${moodColor}"></span>`:''}</button>`;
   }
   const rest=(7-(offset+total)%7)%7;
   for(let i=1;i<=rest;i++) html+=`<div class="cell other">${i}</div>`;
   document.getElementById('calGrid').innerHTML=html;
   renderWeekBar();
+  renderTodayStats();
 }
 
 document.getElementById('calGrid').addEventListener('click',e=>{
@@ -871,6 +1006,54 @@ window.addEventListener('scroll',()=>{
     ticking=false;
   });
 },{passive:true});
+
+/* ---------- 今日概览 ---------- */
+function computeDayStats(dateKey){
+  const plan=db.plans[dateKey]||{};
+  let acts=0, sets=0, secs=0;
+  SECTIONS.forEach(([k])=>{
+    (plan[k]||[]).forEach(it=>{
+      if(!db.ex[it.id]) return;
+      ensureItem(it,k);
+      const s=it.sets||0;
+      if(s>0){
+        acts++;
+        sets+=s;
+        for(let i=0;i<s;i++){
+          const ps=(it.perSet||[])[i]||{target:it.target||0};
+          const t=ps.target||0;
+          if(k==='main') secs += Math.max(1,t)*3 + 15;
+          else secs += Math.max(1,t);
+        }
+        secs += s*45;
+      }
+    });
+  });
+  const mins=sets?Math.max(1,Math.round(secs/60)):0;
+  return {acts,sets,mins};
+}
+function calcStreak(){
+  let streak=0;
+  const d=new Date();
+  const hasLog=k=>db.logs && db.logs[k] && (db.logs[k].mood || (db.logs[k].text && db.logs[k].text.trim()));
+  if(!hasLog(fmt(d))) d.setDate(d.getDate()-1);
+  while(hasLog(fmt(d))){
+    streak++;
+    d.setDate(d.getDate()-1);
+    if(streak>365) break;
+  }
+  return streak;
+}
+function renderTodayStats(){
+  const st=computeDayStats(sel);
+  document.getElementById('ovActs').textContent=String(st.acts);
+  document.getElementById('ovSets').textContent=String(st.sets);
+  document.getElementById('ovStreak').textContent=String(calcStreak());
+  document.getElementById('startTrainMeta').textContent=st.sets?`约 ${st.mins} 分钟`:'今日待排';
+  document.getElementById('startTrainSub').textContent=st.sets
+    ? `今日 ${st.acts} 个动作 · ${st.sets} 组 · 点击开始`
+    : '今日暂无计划 · 先排一下吧';
+}
 
 /* ---------- 视频工具 ---------- */
 function parseLink(url){
@@ -924,9 +1107,10 @@ function renderPlan(){
 
   for(const [k,label] of SECTIONS){
     const list=plan[k];
-    html+=`<div class="sec-title">${label}</div>`;
+    const secSets=list.reduce((a,it)=>a+(Number(it.sets)||0),0);
+    html+=`<div class="sec-title">${label}${list.length?`<span class="sec-count">${list.length} 个动作 · ${secSets} 组</span>`:''}</div>`;
     if(!list.length){
-      html+=`<div class="empty">还没有动作</div>`;
+      html+=`<div class="empty">${editing?'点下方「＋ 导入动作」添加':'还没有动作，点右上角「编辑计划」排一下 🐾'}</div>`;
     } else {
       html+=`<div class="rows">`;
       list.forEach((item,idx)=>{
@@ -956,6 +1140,7 @@ function renderPlan(){
     }
   }
   document.getElementById('planCard').innerHTML=html;
+  renderTodayStats();
 }
 
 document.getElementById('planCard').addEventListener('click',e=>{
@@ -1792,10 +1977,13 @@ function renderTplList(){
   }
   el.innerHTML=db.templates.map(t=>`
     <div class="tpl-item" data-id="${t.id}">
-      <button class="tpl-head">
-        <span class="tpl-name">${esc(t.name)}</span>
-        <span class="tpl-arrow">▸</span>
-      </button>
+      <div class="tpl-head">
+        <button class="tpl-head-main" data-tpl-toggle style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left">
+          <span class="tpl-name">${esc(t.name)}</span>
+          <span class="tpl-arrow">▸</span>
+        </button>
+        <button class="tpl-del" data-tpl-del="${t.id}" type="button" title="删除方案">×</button>
+      </div>
       <div class="tpl-content hide"></div>
     </div>`).join('');
 }
@@ -1810,7 +1998,7 @@ function renderTplContent(tpl){
       const ex=db.ex[it.id];
       const cover=coverOf(ex);
       const hasVideo=ex.videos&&ex.videos.length;
-      return `<div class="row-item">
+      return `<div class="row-item" data-sec="${k}">
         <div class="row-text">
           <div class="row-name">${esc(ex.name)}</div>
           <div class="row-tags"><span class="tag-pill">${setTextHtml(it,k)}</span></div>
@@ -1849,6 +2037,21 @@ function bindTplScroll(content){
 }
 
 document.getElementById('tplList').addEventListener('click',e=>{
+  const delBtn=e.target.closest('[data-tpl-del]');
+  if(delBtn){
+    e.stopPropagation();
+    const id=delBtn.dataset.tplDel;
+    const tpl=db.templates.find(t=>t.id===id);
+    if(!tpl) return;
+    showConfirm('删除方案',`确定删除「${tpl.name}」吗？`,'取消','删除',()=>{
+      db.templates=db.templates.filter(t=>t.id!==id);
+      save();
+      renderTplList();
+      toast('方案已删除');
+    });
+    return;
+  }
+
   const item=e.target.closest('.tpl-item');
   if(!item) return;
   const tpl=db.templates.find(t=>t.id===item.dataset.id);
@@ -1867,8 +2070,8 @@ document.getElementById('tplList').addEventListener('click',e=>{
     return;
   }
 
-  const head=e.target.closest('.tpl-head');
-  if(!head) return;
+  const toggle=e.target.closest('[data-tpl-toggle]');
+  if(!toggle) return;
 
   const content=item.querySelector('.tpl-content');
   const arrow=item.querySelector('.tpl-arrow');
@@ -1928,7 +2131,7 @@ document.getElementById('tplNameOk').onclick=()=>{
 };
 
 document.getElementById('tplImportBtn').onclick=()=>{
-  toast('点击方案查看内容，滑到底部确认导入');
+  toast('点击方案展开内容，滑到底部确认导入');
 };
 
 /* ---------- 月份切换 ---------- */
@@ -1939,17 +2142,38 @@ document.getElementById('next').onclick=()=>{ cur=new Date(cur.getFullYear(),cur
 let trainSpeed=parseFloat(localStorage.getItem('fitness-train-speed'))||3;
 if(!(trainSpeed>=0.5)) trainSpeed=3;
 
-const train={queue:[],idx:0,phase:'',countValue:0,countRemain:0,restRemain:0,prepRemain:0,pausedPhase:null,timer:null,currentVideoIdx:0};
+const train={queue:[],idx:0,phase:'',countValue:0,countRemain:0,restRemain:0,restTotal:60,prepRemain:0,pausedPhase:null,timer:null,currentVideoIdx:0};
+let wakeLock=null;
+
+async function requestWakeLock(){
+  try{
+    if('wakeLock' in navigator && !wakeLock){
+      wakeLock=await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release',()=>{ wakeLock=null; });
+    }
+  }catch(e){}
+}
+function releaseWakeLock(){
+  if(wakeLock){ try{ wakeLock.release(); }catch(e){} wakeLock=null; }
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible' && train.phase && train.phase!=='done') requestWakeLock();
+});
 
 function speak(text){
   try{
     if(!('speechSynthesis' in window)) return;
-    const u=new SpeechSynthesisUtterance(String(text));
-    u.lang='zh-CN';
-    u.rate=1.1;
-    u.pitch=1;
     speechSynthesis.cancel();
-    speechSynthesis.speak(u);
+    setTimeout(()=>{
+      const u=new SpeechSynthesisUtterance(String(text));
+      u.lang='zh-CN';
+      u.rate=1.05;
+      u.pitch=1.02;
+      const vs=speechSynthesis.getVoices()||[];
+      const zh=vs.find(v=>/^zh-CN/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang));
+      if(zh) u.voice=zh;
+      speechSynthesis.speak(u);
+    },30);
   }catch(e){}
 }
 
@@ -1985,6 +2209,7 @@ function startTraining(){
   if(!db.plans[sel]) db.plans[sel]={warmup:[],main:[],cooldown:[]};
   const q=buildQueue();
   if(!q.length){ alert('当前计划还没有可训练的动作，先去编辑计划并设置组数'); return; }
+  requestWakeLock();
   train.queue=q;
   train.idx=0;
   train.phase='prepare';
@@ -1992,8 +2217,10 @@ function startTraining(){
   train.countValue=0;
   train.countRemain=0;
   train.restRemain=0;
+  train.restTotal=60;
   train.currentVideoIdx=0;
   train.pausedPhase=null;
+  trainRenderKey='';
   document.getElementById('pausePanel').classList.add('hide');
   document.getElementById('remainPanel').classList.add('hide');
   document.getElementById('trainMask').classList.remove('hide');
@@ -2019,7 +2246,7 @@ function startCurrentSet(){
     train.countRemain=trainSpeed;
     speak(train.countValue);
   } else {
-    train.countValue=g.target;
+    train.countValue=Math.max(1,g.target||1);
     train.countRemain=1;
     speak(train.countValue);
   }
@@ -2033,6 +2260,7 @@ function endSet(){
     return;
   }
   train.phase='rest';
+  train.restTotal=60;
   train.restRemain=60;
   renderTrain();
 }
@@ -2058,6 +2286,7 @@ function nextSetAfterRest(){
 
 function finishTraining(){
   stopTrainTimer();
+  releaseWakeLock();
   train.phase='done';
   renderTrain();
   showDoneView();
@@ -2111,76 +2340,158 @@ function trainTick(){
   }
 }
 
+let trainRenderKey='';
+let trainBgKey='';
+function ringSvg(progress,cls){
+  const r=84, c=2*Math.PI*r;
+  const off=c*(1-Math.max(0,Math.min(1,progress||0)));
+  return `<svg class="train-ring" viewBox="0 0 200 200">
+    <circle class="ring-track" cx="100" cy="100" r="${r}"></circle>
+    <circle class="ring-fill ${cls||''}" id="trainRingFill" cx="100" cy="100" r="${r}" style="stroke-dasharray:${c};stroke-dashoffset:${off}"></circle>
+  </svg>`;
+}
+
+function updateTrainBg(ex){
+  const box=document.getElementById('trainBox');
+  if(!box||!ex) return;
+  let cover=ex.cover||'';
+  if(!cover && ex.videos){
+    const c=ex.videos.map(v=>v.cover).filter(Boolean);
+    if(c.length) cover=c[Math.min(train.currentVideoIdx||0,Math.max(0,c.length-1))]||c[0];
+  }
+  const key=ex.id+'|'+cover;
+  if(key===trainBgKey) return;
+  trainBgKey=key;
+  box.style.setProperty('--train-bg', cover?`url("${cover}")`:'none');
+}
+
 function renderTrain(){
   const body=document.getElementById('trainBody');
   const footer=document.getElementById('trainFooter');
   const title=document.getElementById('trainTitle');
   const progFill=document.getElementById('trainProgFill');
   const progText=document.getElementById('trainProgText');
+  const box=document.getElementById('trainBox');
   const g=currentGroup();
   const ex=currentEx();
+  const phase=train.phase||'';
+  if(box) box.dataset.phase=phase;
+  if(ex) updateTrainBg(ex);
 
-  if(train.phase==='prepare'){
+  if(phase==='prepare'){
     title.textContent='准备开始';
-    body.innerHTML=`<div class="train-big">${Math.ceil(train.prepRemain)}</div>
-      <div class="train-sub">准备开始热身</div>`;
-    footer.innerHTML='';
+    const prog=1-(train.prepRemain/5);
+    const key='prepare';
+    if(trainRenderKey!==key){
+      trainRenderKey=key;
+      body.innerHTML=`
+        <div class="train-ring-wrap">
+          ${ringSvg(prog,'warm')}
+          <div class="train-ring-center">
+            <div class="train-big" id="trainBigNum">${Math.ceil(Math.max(0,train.prepRemain))}</div>
+          </div>
+        </div>
+        <div class="train-sub">准备开始热身</div>`;
+      footer.innerHTML='';
+    } else {
+      const n=document.getElementById('trainBigNum');
+      if(n) n.textContent=String(Math.ceil(Math.max(0,train.prepRemain)));
+      const rf=document.getElementById('trainRingFill');
+      if(rf) rf.style.strokeDashoffset=String(2*Math.PI*84*(1-Math.max(0,Math.min(1,prog))));
+    }
     progFill.style.width='0%';
     progText.textContent='准备中';
     return;
   }
-  if(train.phase==='ready' && g && ex){
+
+  if(phase==='ready' && g && ex){
     title.textContent=ex.name;
     const vids=ex.videos||[];
     const covers=vids.map(v=>v.cover).filter(Boolean);
     const idx=Math.min(train.currentVideoIdx,Math.max(0,covers.length-1));
-    const cover=covers[idx]||ex.cover||null;
-    body.innerHTML=`
-      <div class="train-cover" id="trainCoverBox">
-        ${cover?`<img src="${cover}" alt="">`:`<span class="play">▶</span>`}
-        ${covers.length>1?`<button class="cover-nav prev" id="trainCoverPrev">‹</button><button class="cover-nav next" id="trainCoverNext">›</button>`:''}
-      </div>
-      ${covers.length>1?`<div class="cover-dots">${covers.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('')}</div>`:''}
-      <div style="font-size:20px;font-weight:800">${esc(ex.name)}</div>
-      <div class="train-sub">第 ${g.setIndex+1} / ${(db.plans[sel][g.sec][g.itemIndex].sets||0)} 组 · ${g.target}${g.unit}${g.weight?` · ${g.weight}kg`:''}</div>
-    `;
-    footer.innerHTML=`<button class="btn" id="trainStartBtn">开始</button>`;
-    const fill=((train.idx)/train.queue.length)*100;
-    progFill.style.width=fill+'%';
+    const cImg=covers[idx]||ex.cover||null;
+    const key='ready|'+g.exId+'|'+g.setIndex+'|'+idx+'|'+covers.length;
+    if(trainRenderKey!==key){
+      trainRenderKey=key;
+      body.innerHTML=`
+        <div class="train-cover" id="trainCoverBox">
+          ${cImg?`<img src="${cImg}" alt="">`:`<span class="play">▶</span>`}
+          ${covers.length>1?`<button class="cover-nav prev" id="trainCoverPrev">‹</button><button class="cover-nav next" id="trainCoverNext">›</button>`:''}
+        </div>
+        ${covers.length>1?`<div class="cover-dots">${covers.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('')}</div>`:''}
+        <div style="font-size:20px;font-weight:800">${esc(ex.name)}</div>
+        <div class="train-sub">第 ${g.setIndex+1} / ${(db.plans[sel][g.sec][g.itemIndex].sets||0)} 组 · ${g.target}${g.unit}${g.weight?` · ${g.weight}kg`:''}</div>`;
+      footer.innerHTML=`<button class="btn" id="trainStartBtn">开始</button>`;
+    }
+    progFill.style.width=((train.idx)/train.queue.length*100)+'%';
     progText.textContent=`第 ${train.idx+1} / ${train.queue.length} 组`;
     return;
   }
-  if(train.phase==='counting' && g && ex){
+
+  if(phase==='counting' && g && ex){
     title.textContent=ex.name;
-    body.innerHTML=`
-      <div style="font-size:13px;color:var(--muted);margin-bottom:8px">${esc(ex.name)} · 第 ${g.setIndex+1} 组</div>
-      <div class="train-big">${train.countValue}</div>
-      <div class="train-sub">${g.unit==='次'?'次数':'秒数'} · 目标 ${g.target}${g.unit}${g.weight?` · ${g.weight}kg`:''}</div>
-    `;
-    footer.innerHTML='';
     const gProgress=g.unit==='次'
-      ? (train.countValue/g.target)
-      : ((g.target-train.countValue+1)/g.target);
+      ? (g.target?train.countValue/g.target:1)
+      : (g.target?(g.target-train.countValue+1)/g.target:1);
+    const key='counting|'+g.exId+'|'+g.setIndex+'|'+g.unit+'|'+g.target+'|'+g.weight;
+    if(trainRenderKey!==key){
+      trainRenderKey=key;
+      body.innerHTML=`
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px">${esc(ex.name)} · 第 ${g.setIndex+1} 组</div>
+        <div class="train-ring-wrap">
+          ${ringSvg(gProgress,'')}
+          <div class="train-ring-center">
+            <div class="train-big" id="trainBigNum">${train.countValue}</div>
+          </div>
+        </div>
+        <div class="train-sub">${g.unit==='次'?'次数':'秒数'} · 目标 ${g.target}${g.unit}${g.weight?` · ${g.weight}kg`:''}</div>`;
+      footer.innerHTML='';
+    } else {
+      const n=document.getElementById('trainBigNum');
+      if(n) n.textContent=String(train.countValue);
+      const rf=document.getElementById('trainRingFill');
+      if(rf) rf.style.strokeDashoffset=String(2*Math.PI*84*(1-Math.max(0,Math.min(1,gProgress))));
+    }
+    const nEl=document.getElementById('trainBigNum');
+    if(nEl) nEl.classList.toggle('pulse', train.countRemain<0.32);
     const totalProgress=(train.idx+Math.max(0,Math.min(1,gProgress)))/train.queue.length;
     progFill.style.width=(totalProgress*100)+'%';
     progText.textContent=`当前第 ${train.idx+1} / ${train.queue.length} 组`;
     return;
   }
-  if(train.phase==='rest' && g){
+
+  if(phase==='rest' && g){
     const next=train.queue[train.idx+1];
     title.textContent='组间休息';
-    body.innerHTML=`
-      <div class="train-big">${Math.ceil(train.restRemain)}</div>
-      <div class="train-sub">组间休息</div>
-      <div class="train-sub" style="margin-top:6px">下一组：${next?esc(next.exName):'结束'}</div>
-    `;
-    footer.innerHTML=`<button class="btn ghost" id="restSkipBtn">跳过休息</button>`;
+    const total=Math.max(60,train.restTotal||60);
+    const prog=1-(train.restRemain/total);
+    const key='rest|'+g.exId+'|'+g.setIndex+'|'+(next?next.exName:'');
+    if(trainRenderKey!==key){
+      trainRenderKey=key;
+      body.innerHTML=`
+        <div class="train-ring-wrap">
+          ${ringSvg(prog,'rest')}
+          <div class="train-ring-center">
+            <div class="train-big" id="trainBigNum">${Math.ceil(Math.max(0,train.restRemain))}</div>
+          </div>
+        </div>
+        <div class="train-sub">组间休息</div>
+        <div class="train-sub" style="margin-top:6px">下一组：${next?esc(next.exName):'结束'}</div>`;
+      footer.innerHTML=`<button class="btn ghost" id="restAdd10Btn">+10s</button><button class="btn ghost" id="restSkipBtn">跳过休息</button>`;
+    } else {
+      const n=document.getElementById('trainBigNum');
+      if(n) n.textContent=String(Math.ceil(Math.max(0,train.restRemain)));
+      const rf=document.getElementById('trainRingFill');
+      if(rf) rf.style.strokeDashoffset=String(2*Math.PI*84*(1-Math.max(0,Math.min(1,prog))));
+    }
     const totalProgress=(train.idx+1)/train.queue.length;
     progFill.style.width=(totalProgress*100)+'%';
     progText.textContent=`第 ${train.idx+1} / ${train.queue.length} 组`;
     return;
   }
-  if(train.phase==='done'){
+
+  if(phase==='done'){
+    trainRenderKey='done';
     body.innerHTML='';
     footer.innerHTML='';
     progFill.style.width='100%';
@@ -2202,19 +2513,31 @@ document.getElementById('trainFooter').addEventListener('click',e=>{
     startCurrentSet();
   } else if(e.target.id==='restSkipBtn'){
     nextSetAfterRest();
+  } else if(e.target.id==='restAdd10Btn'){
+    train.restRemain+=10; train.restTotal+=10;
+    renderTrain();
   }
 });
 
 document.getElementById('trainBody').addEventListener('click',e=>{
   const prev=e.target.closest('#trainCoverPrev');
   const next=e.target.closest('#trainCoverNext');
-  if(prev){ train.currentVideoIdx=Math.max(0,train.currentVideoIdx-1); renderTrain(); }
-  if(next){ train.currentVideoIdx++; renderTrain(); }
+  if(prev){
+    train.currentVideoIdx=Math.max(0,train.currentVideoIdx-1);
+    trainRenderKey='';
+    renderTrain();
+  }
+  if(next){
+    train.currentVideoIdx++;
+    trainRenderKey='';
+    renderTrain();
+  }
 });
 
 document.getElementById('trainCloseBtn').onclick=()=>{
   showConfirm('退出训练','确定要退出当前训练吗？进度不会保存。','取消','退出',()=>{
     stopTrainTimer();
+    releaseWakeLock();
     train.phase='';
     train.pausedPhase=null;
     train.queue=[];
@@ -2261,14 +2584,15 @@ function renderPausePanel(){
       <button class="btn wide" data-pause="resume">继续</button>
     </div>`;
   } else {
-    html+=`<div class="pause-actions">
+    html+=`<div class="pause-ctrl-row">
+      <button class="btn ghost player-prev" data-pause="prevSet" title="上一组" aria-label="上一组">⏮</button>
+      <button class="btn player-play" data-pause="retry" title="继续" aria-label="继续">▶</button>
+      <button class="btn ghost player-next" data-pause="nextSet" title="下一组" aria-label="下一组">⏭</button>
+    </div>
+    <div class="pause-actions">
       <button class="btn ghost" data-pause="prevAction">上一个动作</button>
-      <button class="btn ghost" data-pause="prevSet">上一组</button>
-      <button class="btn" data-pause="retry">再来一次</button>
-      <button class="btn ghost" data-pause="nextSet">下一组</button>
       <button class="btn ghost" data-pause="nextAction">下一个动作</button>
       <button class="btn ghost wide" data-pause="remain">查看剩余内容</button>
-      <button class="btn wide" data-pause="resume">继续</button>
     </div>`;
   }
   panel.innerHTML=html;
@@ -2279,7 +2603,7 @@ document.getElementById('pausePanel').addEventListener('click',e=>{
   if(!b) return;
   const act=b.dataset.pause;
   if(act==='resume'){ resumeTraining(); return; }
-  if(act==='add10'){ train.restRemain+=10; renderPausePanel(); return; }
+  if(act==='add10'){ train.restRemain+=10; train.restTotal+=10; renderPausePanel(); return; }
   if(act==='skip'){ document.getElementById('pausePanel').classList.add('hide'); train.phase=train.pausedPhase; train.pausedPhase=null; nextSetAfterRest(); return; }
   if(act==='remain'){ showRemainPanel(); return; }
   jumpTrain(act);
@@ -2309,6 +2633,7 @@ function jumpTrain(act){
   const g=currentGroup();
   document.getElementById('pausePanel').classList.add('hide');
   train.pausedPhase=null;
+  trainRenderKey='';
   if(act==='retry'){
     startCurrentSet();
     return;
@@ -2341,7 +2666,6 @@ function showRemainPanel(){
 }
 function renderRemainPanel(){
   const panel=document.getElementById('remainPanel');
-  const g=currentGroup();
   const map=new Map();
   for(let i=train.idx;i<train.queue.length;i++){
     const it=train.queue[i];
@@ -2397,7 +2721,13 @@ document.getElementById('remainPanel').addEventListener('click',e=>{
 function rebuildQueueKeepPosition(){
   const cur=currentGroup();
   const newQ=buildQueue();
-  if(!newQ.length){ stopTrainTimer(); train.phase=''; document.getElementById('trainMask').classList.add('hide'); return; }
+  if(!newQ.length){
+    stopTrainTimer();
+    releaseWakeLock();
+    train.phase='';
+    document.getElementById('trainMask').classList.add('hide');
+    return;
+  }
   let newIdx=0;
   if(cur){
     const found=newQ.findIndex(g=>g.exId===cur.exId&&g.setIndex===cur.setIndex);
@@ -2406,6 +2736,7 @@ function rebuildQueueKeepPosition(){
   }
   train.queue=newQ;
   train.idx=Math.max(0,Math.min(newIdx,newQ.length-1));
+  trainRenderKey='';
 }
 
 /* 训练中动作详情 */
@@ -2529,13 +2860,15 @@ function showDoneView(){
 }
 function renderFireworks(){
   const el=document.getElementById('fireworks');
+  const colors=['#e8b4c8','#f2d6a2','#b8d8c8','#b9c8da','#f4e6d2','#c77d9a'];
   let html='';
-  const colors=['#e0b0c0','#c77d9a','#b08a5a','#8a9a8a','#6e7c87','#f1efe9'];
-  for(let i=0;i<36;i++){
-    const left=Math.random()*100, top=Math.random()*60+10;
-    const dx=(Math.random()*180-90)+'px', dy=(Math.random()*180-90)+'px';
+  for(let i=0;i<28;i++){
+    const left=(Math.random()*100).toFixed(1);
+    const top=(Math.random()*64+8).toFixed(1);
+    const dx=(Math.random()*170-85).toFixed(0)+'px';
+    const dy=(Math.random()*170-75).toFixed(0)+'px';
     const c=colors[i%colors.length];
-    html+=`<i style="left:${left}%;top:${top}%;background:${c};--dx:${dx};--dy:${dy};animation-delay:${(Math.random()*1.2).toFixed(2)}s"></i>`;
+    html+=`<i class="fw-soft" style="left:${left}%;top:${top}%;color:${c};background:${c};--dx:${dx};--dy:${dy};animation-delay:${(Math.random()*1.5).toFixed(2)}s"></i>`;
   }
   el.innerHTML=html;
 }
@@ -2583,6 +2916,14 @@ document.getElementById('saveLogBtn').onclick=()=>{
   renderPlan();
   renderCal();
   toast('今日记录已保存');
+  const moodMap={
+    dead:'小狗记下了，今天真把力气都掏空了，去歇会儿。',
+    tired:'小狗看到了，累了就早点睡，明天我陪你慢点。',
+    ok:'稳稳当当的一天，小狗给你记一笔。',
+    good:'今天状态挺得劲，小狗也跟着摇尾巴。',
+    great:'这么舒嫩？白总今天很漂亮，小狗记一辈子。'
+  };
+  showDogComment(selectedMood&&moodMap[selectedMood] ? moodMap[selectedMood] : '小狗记下了，今天辛苦啦。');
   document.getElementById('summaryMask').classList.add('hide');
   document.getElementById('trainMask').classList.add('hide');
   train.phase='';
@@ -2593,24 +2934,39 @@ document.getElementById('summaryClose').onclick=()=>{
   train.phase='';
 };
 
-/* 开始训练按钮 */
-document.getElementById('startTrainBtn').onclick=startTraining;
-
 /* ---------- 数据备份 ---------- */
-const backupBtn=document.getElementById('backupBtn');
-const backupMask=document.getElementById('backupMask');
-backupBtn.onclick=()=>backupMask.classList.remove('hide');
-document.getElementById('backupClose').onclick=()=>backupMask.classList.add('hide');
-backupMask.addEventListener('click',e=>{ if(e.target.id==='backupMask') backupMask.classList.add('hide'); });
+document.getElementById('backupBtn').onclick=()=>document.getElementById('backupMask').classList.remove('hide');
+document.getElementById('backupClose').onclick=()=>document.getElementById('backupMask').classList.add('hide');
+document.getElementById('backupMask').addEventListener('click',e=>{ if(e.target.id==='backupMask') document.getElementById('backupMask').classList.add('hide'); });
 
 document.getElementById('exportBackupBtn').onclick=()=>{
+  const aiCfg=JSON.parse(localStorage.getItem('fitness-ai-config')||'{}');
+  const quickHistories={};
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k&&k.startsWith('fitness-ai-history-')) quickHistories[k]=localStorage.getItem(k);
+  }
+  let card=null;
+  try{ card=JSON.parse(localStorage.getItem('fitness-ai-card')||'null'); }catch(e){}
   const data={
-    version:1,
+    version:2,
     exportedAt:new Date().toISOString(),
     ex:db.ex,
     plans:db.plans,
     templates:db.templates,
-    logs:db.logs
+    logs:db.logs,
+    ai:{
+      card,
+      memory:localStorage.getItem('fitness-ai-memory')||'',
+      lianyuHistory:localStorage.getItem('fitness-lianyu-history')||'[]',
+      nick:localStorage.getItem('fitness-lianyu-nick')||'',
+      avatarDog:localStorage.getItem('fitness-lianyu-avatar-dog')||'',
+      avatarUser:localStorage.getItem('fitness-lianyu-avatar-user')||'',
+      wallpaper:localStorage.getItem('fitness-lianyu-wallpaper')||'',
+      baseURL:aiCfg.baseURL||'',
+      model:aiCfg.model||'',
+      quickHistories
+    }
   };
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
@@ -2620,14 +2976,11 @@ document.getElementById('exportBackupBtn').onclick=()=>{
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-  toast('已导出备份');
+  setTimeout(()=>URL.revokeObjectURL(url),1200);
+  toast('已导出备份（不含 API Key）');
 };
 
-document.getElementById('importBackupBtn').onclick=()=>{
-  document.getElementById('importBackupFile').click();
-};
-
+document.getElementById('importBackupBtn').onclick=()=>document.getElementById('importBackupFile').click();
 document.getElementById('importBackupFile').onchange=e=>{
   const f=e.target.files[0];
   if(!f) return;
@@ -2635,17 +2988,35 @@ document.getElementById('importBackupFile').onchange=e=>{
   reader.onload=()=>{
     try{
       const data=JSON.parse(reader.result);
-      if(!data||typeof data!=='object'||!data.ex||!data.plans){
-        throw new Error('文件格式不正确');
-      }
-      showConfirm('导入备份','导入会覆盖当前所有动作库、计划、方案和日记，确定吗？','取消','导入',()=>{
+      if(!data||typeof data!=='object'||!data.ex||!data.plans) throw new Error('文件格式不正确');
+      showConfirm('导入备份','导入会覆盖当前动作库、计划、方案和日记，并恢复备份里的 AI 人设/聊天/头像壁纸（保留手机当前 API Key）。确定吗？','取消','导入',()=>{
         db.ex=data.ex||{};
         db.plans=data.plans||{};
         db.templates=Array.isArray(data.templates)?data.templates:[];
         db.logs=data.logs||{};
         save();
+        if(data.ai&&typeof data.ai==='object'){
+          const ai=data.ai;
+          if(ai.card) localStorage.setItem('fitness-ai-card',JSON.stringify(ai.card));
+          if(typeof ai.memory==='string') localStorage.setItem('fitness-ai-memory',ai.memory);
+          if(typeof ai.lianyuHistory==='string') localStorage.setItem('fitness-lianyu-history',ai.lianyuHistory);
+          if(typeof ai.nick==='string') localStorage.setItem('fitness-lianyu-nick',ai.nick);
+          if(typeof ai.avatarDog==='string') localStorage.setItem('fitness-lianyu-avatar-dog',ai.avatarDog);
+          if(typeof ai.avatarUser==='string') localStorage.setItem('fitness-lianyu-avatar-user',ai.avatarUser);
+          if(typeof ai.wallpaper==='string') localStorage.setItem('fitness-lianyu-wallpaper',ai.wallpaper);
+          const oldCfg=JSON.parse(localStorage.getItem('fitness-ai-config')||'{}');
+          const newCfg={...oldCfg};
+          if(ai.baseURL) newCfg.baseURL=ai.baseURL;
+          if(ai.model) newCfg.model=ai.model;
+          localStorage.setItem('fitness-ai-config',JSON.stringify(newCfg));
+          if(ai.quickHistories&&typeof ai.quickHistories==='object'){
+            Object.keys(ai.quickHistories).forEach(k=>{
+              if(k.startsWith('fitness-ai-history-')) localStorage.setItem(k,ai.quickHistories[k]);
+            });
+          }
+        }
         toast('已导入，正在刷新');
-        setTimeout(()=>location.reload(),300);
+        setTimeout(()=>location.reload(),350);
       });
     }catch(err){
       alert('导入失败：'+err.message);
@@ -2655,10 +3026,13 @@ document.getElementById('importBackupFile').onchange=e=>{
   reader.readAsText(f);
 };
 
+/* 开始训练按钮 */
+document.getElementById('startTrainBtn').onclick=startTraining;
+
 /* ---------- 启动 ---------- */
 renderCal();
 renderPlan();
 </script>
-<script src="ai.js?v=2"></script>
+<script src="ai.js?v=4"></script>
 </body>
 </html>
