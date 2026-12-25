@@ -1225,3 +1225,111 @@ body{transition:background .25s ease,color .25s ease}
     renderUpHome, renderStats
   };
 })();
+/* ===== 练后日记主页顶端显示补丁 开始 ===== */
+(function(){
+  const style = document.createElement('style');
+  style.textContent = `
+.up-diary-card{
+  background:linear-gradient(135deg,var(--card),var(--bg));
+  border:1px solid var(--surface);
+  border-left:4px solid var(--accent);
+  border-radius:14px;
+  padding:11px 12px;
+  margin:2px 0 12px;
+  box-shadow:0 4px 14px rgba(0,0,0,.04);
+  cursor:pointer;
+  transition:transform .14s ease, background .2s ease;
+}
+.up-diary-card:active{transform:scale(.99);background:var(--surface)}
+.up-diary-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.up-diary-title{font-size:12px;font-weight:800;color:var(--sub);letter-spacing:.3px}
+.up-diary-mood{
+  font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.12);
+}
+.up-diary-edit{margin-left:auto;font-size:11px;color:var(--muted);flex:none}
+.up-diary-text{
+  font-size:13px;line-height:1.65;color:var(--text);white-space:pre-wrap;word-break:break-word;
+}
+.up-diary-empty{font-size:12px;color:var(--muted);font-style:italic}
+`;
+  document.head.appendChild(style);
+
+  function renderDiaryOnPlan(){
+    const card = document.getElementById('planCard');
+    if(!card) return;
+    card.querySelectorAll('.mood-line, .up-diary-card').forEach(el=>el.remove());
+
+    const dateKey = (typeof sel !== 'undefined') ? sel : '';
+    if(!dateKey) return;
+    const log = (typeof db !== 'undefined' && db.logs) ? db.logs[dateKey] : null;
+    if(!log) return;
+
+    const hasMood = !!log.mood;
+    const hasText = !!(log.text && log.text.trim());
+    if(!hasMood && !hasText) return;
+
+    const moods = (typeof MOODS !== 'undefined') ? MOODS : [];
+    const moodColors = (typeof MOOD_COLORS !== 'undefined') ? MOOD_COLORS : {};
+    const moodObj = hasMood ? moods.find(m=>m.id===log.mood) : null;
+    const moodName = moodObj ? moodObj.name : (hasMood ? log.mood : '');
+    const moodColor = hasMood ? (moodColors[log.mood] || 'var(--accent)') : 'var(--accent)';
+
+    const diary = document.createElement('div');
+    diary.className = 'up-diary-card';
+    diary.title = '点击编辑练后日记';
+    diary.innerHTML = `
+      <div class="up-diary-head">
+        <span class="up-diary-title">📝 练后日记</span>
+        ${hasMood ? `<span class="up-diary-mood" style="background:${moodColor}">${esc(moodName)}</span>` : ''}
+        <span class="up-diary-edit">点击编辑 ✎</span>
+      </div>
+      ${hasText
+        ? `<div class="up-diary-text">${esc(log.text)}</div>`
+        : `<div class="up-diary-empty">这次只记了心情，点击可以补充两句～</div>`
+      }
+    `;
+
+    diary.onclick = ()=>{
+      if(typeof renderSummary === 'function'){
+        document.getElementById('doneView').classList.add('hide');
+        document.getElementById('summaryView').classList.remove('hide');
+        document.getElementById('summaryMask').classList.remove('hide');
+        renderSummary();
+      } else {
+        toast('点击下方“开始训练”完成一次训练后可编辑');
+      }
+    };
+
+    const head = card.querySelector('.plan-head');
+    if(head && head.nextSibling) card.insertBefore(diary, head.nextSibling);
+    else if(head) card.appendChild(diary);
+    else card.insertBefore(diary, card.firstChild);
+  }
+
+  // 包装 renderPlan，每次重渲染计划后自动补上日记
+  if(typeof window.renderPlan === 'function' && !window.renderPlan.__upDiaryWrapped){
+    const orig = window.renderPlan;
+    const wrapped = function(){
+      const ret = orig.apply(this, arguments);
+      renderDiaryOnPlan();
+      return ret;
+    };
+    wrapped.__upDiaryWrapped = true;
+    window.renderPlan = wrapped;
+  }
+
+  // 保存日记 / 切换日期后兜底刷新
+  document.addEventListener('click', e=>{
+    if(e.target.closest('#saveLogBtn') ||
+       e.target.closest('#summaryClose') ||
+       e.target.closest('.cell[data-key]') ||
+       e.target.closest('.wb-day')){
+      setTimeout(renderDiaryOnPlan, 60);
+    }
+  });
+
+  // 启动时先渲染一次
+  renderDiaryOnPlan();
+})();
+/* ===== 练后日记主页顶端显示补丁 结束 ===== */
