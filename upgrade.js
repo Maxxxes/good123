@@ -1526,34 +1526,68 @@ body{transition:background .25s ease,color .25s ease}
     localStorage.setItem('fitness-lianyu-nick', '训练搭子');
   }
 
-  const textPairs = [
+  /* 整句优先替换，避免出现怪句子 */
+  const phrasePairs = [
+    ['小狗记下了，今天真把力气都掏空了，去歇会儿。', '今天把力气都掏空了，去好好歇会儿吧。'],
+    ['小狗看到了，累了就早点睡，明天我陪你慢点。', '累了就早点睡，明天我们慢点来。'],
+    ['稳稳当当的一天，小狗给你记一笔。', '稳稳当当的一天，已经帮你记下来了。'],
+    ['今天状态挺得劲，小狗也跟着摇尾巴。', '今天状态挺得劲，继续保持！'],
+    ['这么舒嫩？白总今天很漂亮，小狗记一辈子。', '状态这么好？今天真棒，继续保持！'],
+    ['小狗记下了，今天辛苦啦。', '今天辛苦啦，已经记下来了。'],
+    ['今天不想练也没关系，过来跟我说说。', '你好呀，我是你的训练搭子。今天想练什么，或者想聊聊计划？'],
+    ['不想练，哄哄我。', '今天不太想练，给我一点动力。']
+  ];
+
+  const wordPairs = [
     ['💬 恋与肌肉', '💬 AI 训练搭子'],
     ['恋与肌肉', 'AI 训练搭子'],
     ['小狗与聊天页', 'AI 搭子与聊天页'],
     ['小狗备注（顶部和菜单显示）', 'AI 备注（顶部和菜单显示）'],
     ['小狗备注', 'AI 备注'],
     ['小狗头像', '搭子头像'],
-    ['今天不想练也没关系，过来跟我说说。', '你好呀，我是你的训练搭子。今天想练什么，或者想聊聊计划？'],
-    ['不想练，哄哄我。', '今天不太想练，给我一点动力。'],
+    ['给小狗的备注：', '给 AI 搭子的备注：'],
     ['哄哄我', '鼓励一下'],
     ['夸夸我', '打打气'],
-    ['给小狗的备注：', '给 AI 搭子的备注：']
+    ['白总', '你'],
+    ['小狗', '训练搭子']
   ];
 
-  function replaceTextIn(root){
+  function neutralizeText(str){
+    if(!str) return str;
+    let out = String(str);
+    phrasePairs.forEach(([a,b])=>{
+      if(out.includes(a)) out = out.split(a).join(b);
+    });
+    wordPairs.forEach(([a,b])=>{
+      if(out.includes(a)) out = out.split(a).join(b);
+    });
+    return out;
+  }
+
+  function walkText(root){
     if(!root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = [];
     let n;
     while((n = walker.nextNode())) nodes.push(n);
     nodes.forEach(node=>{
-      let t = node.nodeValue;
-      if(!t) return;
-      let next = t;
-      textPairs.forEach(([a,b])=>{
-        if(next.includes(a)) next = next.split(a).join(b);
+      const old = node.nodeValue;
+      if(!old) return;
+      const next = neutralizeText(old);
+      if(next !== old) node.nodeValue = next;
+    });
+  }
+
+  function neutralizeAttrs(root){
+    if(!root || !root.querySelectorAll) return;
+    const els = root.querySelectorAll('[placeholder],[title],[aria-label]');
+    els.forEach(el=>{
+      ['placeholder','title','aria-label'].forEach(attr=>{
+        const v = el.getAttribute(attr);
+        if(!v) return;
+        const next = neutralizeText(v);
+        if(next !== v) el.setAttribute(attr, next);
       });
-      if(next !== t) node.nodeValue = next;
     });
   }
 
@@ -1570,36 +1604,29 @@ body{transition:background .25s ease,color .25s ease}
   function neutralizeUI(){
     if(!isGuestMode) return;
 
+    // 全页面文本 + 弹窗 + toast + 动态生成的内容
+    walkText(document.body);
+    neutralizeAttrs(document.body);
+
     const title = document.getElementById('lianyuTitle');
-    if(title && title.textContent.includes('小狗')){
-      title.textContent = title.textContent.replace(/小狗/g, '训练搭子');
+    if(title){
+      const next = neutralizeText(title.textContent);
+      if(next !== title.textContent) title.textContent = next;
     }
 
     const menuNick = document.getElementById('menuDogNick');
-    if(menuNick && menuNick.textContent.includes('小狗')){
-      menuNick.textContent = menuNick.textContent.replace(/小狗/g, '训练搭子');
+    if(menuNick){
+      const next = neutralizeText(menuNick.textContent);
+      if(next !== menuNick.textContent) menuNick.textContent = next;
     }
 
-    document.querySelectorAll('[data-menu="lianyu"] span').forEach(el=>{
-      if(el.textContent.includes('恋与肌肉')){
-        el.textContent = el.textContent.replace('恋与肌肉', 'AI 训练搭子');
-      }
-    });
-
-    ['themeMenu','aiH1Menu','aiSettingMask','lianyuSetMask','lianyuMask'].forEach(id=>{
-      const el = document.getElementById(id);
-      if(el) replaceTextIn(el);
-    });
-
+    // 快捷按钮实际发给 AI 的话
     document.querySelectorAll('#lianyuQuick [data-quick]').forEach(b=>{
-      if(b.dataset.quick.includes('哄哄我')){
-        b.dataset.quick = b.dataset.quick.replace('不想练，哄哄我。', '今天不太想练，给我一点动力。');
-      }
-      if(b.dataset.quick.includes('夸夸我')){
-        b.dataset.quick = b.dataset.quick.replace('夸夸我。', '给我打打气。');
-      }
+      const next = neutralizeText(b.dataset.quick);
+      if(next !== b.dataset.quick) b.dataset.quick = next;
     });
 
+    // 默认头像 🐶 → 🤖（只在没图片且还是 🐶 时改，避免循环）
     document.querySelectorAll('.wx-avatar, #setAvatarDogPreview').forEach(el=>{
       if(el.children.length === 0 && el.textContent.trim() === '🐶'){
         el.textContent = '🤖';
@@ -1610,16 +1637,11 @@ body{transition:background .25s ease,color .25s ease}
       dogPreview.textContent = '🤖';
     }
 
-    const nickInput = document.getElementById('lianyuNickInput');
-    if(nickInput && nickInput.placeholder === '小狗') nickInput.placeholder = '训练搭子';
-    const memInput = document.getElementById('aiMemory');
-    if(memInput && memInput.placeholder && memInput.placeholder.includes('小狗')){
-      memInput.placeholder = memInput.placeholder.replace(/小狗/g, '训练搭子');
-    }
-
+    // manifest 里应用名也中性化
     const mLink = document.querySelector('link[rel="manifest"]');
     if(mLink && mLink.href.includes(encodeURIComponent('恋与肌肉'))){
-      mLink.href = mLink.href.split(encodeURIComponent('恋与肌肉')).join(encodeURIComponent('训练搭子'));
+      mLink.href = mLink.href
+        .split(encodeURIComponent('恋与肌肉')).join(encodeURIComponent('训练搭子'));
     }
     const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
     if(appleTitle && appleTitle.content.includes('恋与肌肉')){
@@ -1627,19 +1649,30 @@ body{transition:background .25s ease,color .25s ease}
     }
   }
 
+  /* 拦截保存日记后的小狗吐槽 */
+  if(typeof window.showDogComment === 'function' && !window.showDogComment.__guestWrapped){
+    const origShowDog = window.showDogComment;
+    window.showDogComment = function(msg){
+      return origShowDog.call(this, neutralizeText(msg));
+    };
+    window.showDogComment.__guestWrapped = true;
+  }
+
   neutralizeUI();
   new MutationObserver(scheduleNeutralize).observe(document.body, {childList:true, subtree:true});
   document.addEventListener('click', ()=>setTimeout(scheduleNeutralize, 60), true);
 
+  /* prompt 提示语中性化 */
   const origPrompt = window.prompt;
   window.prompt = function(msg, def){
     if(isGuestMode && typeof msg === 'string'){
-      msg = msg.replace(/小狗/g, '训练搭子');
+      msg = neutralizeText(msg);
       if(def === '小狗') def = '训练搭子';
     }
     return origPrompt.call(window, msg, def);
   };
 
+  /* 拦截 AI 请求系统提示词 */
   const origFetch = window.fetch;
   window.fetch = function(input, init){
     try{
@@ -1649,11 +1682,9 @@ body{transition:background .25s ease,color .25s ease}
         const payload = JSON.parse(init.body);
         if(Array.isArray(payload.messages) && payload.messages[0] && payload.messages[0].role === 'system'){
           let sys = payload.messages[0].content || '';
-          sys = sys
+          sys = neutralizeText(sys)
             .replace(/【当前模式：恋与肌肉】/g, '【当前模式：AI 训练搭子】')
-            .replace(/【用户对小狗的备注】[^\n]*/g, '【用户对搭子的备注】训练搭子')
-            .replace(/- 我会偶尔不想练、想让你哄我，或者想让你陪我制定训练计划和饮食建议。先接住我的情绪，再给建议，不要一上来就催我训练。/g, '- 我会偶尔不想练，想让你鼓励我，或者想让你陪我制定训练计划和饮食建议。先接住我的情绪，再给建议，不要一上来就催我训练。')
-            .replace(/- 保持角色语气：嘴欠但心软、傲气、护食、偶尔吃醋，对我宠一点。/g, '- 保持自然、友善、支持性的健身训练搭子语气：先接住用户情绪，再给具体可执行建议，不要油腻、不要施压。');
+            .replace(/【用户对小狗的备注】[^\n]*/g, '【用户对搭子的备注】训练搭子');
 
           const hasCustom = !!localStorage.getItem('fitness-ai-card') ||
                             !!(localStorage.getItem('fitness-ai-memory') || '').trim();
@@ -1661,14 +1692,15 @@ body{transition:background .25s ease,color .25s ease}
             sys = sys
               .replace(/你是小狗。你要陪用户，语气和设定如下。/g, '你是用户的健身训练搭子。')
               .replace(/你是小狗/g, '你是训练搭子')
-              .replace(/小狗/g, '训练搭子');
+              .replace(/小狗/g, '训练搭子')
+              .replace(/嘴欠但心软、傲气、护食、偶尔吃醋，对我宠一点。/g, '自然、友善、支持性的健身训练搭子，先接住用户情绪，再给具体可执行建议。');
           }
           payload.messages[0].content = sys;
           init = Object.assign({}, init, { body: JSON.stringify(payload) });
         }
       }
     }catch(e){}
-    return origFetch.call(window, input, init);
+    return origFetch.call(this, input, init);
   };
 })();
 /* ===== 分享/私人双模式补丁 结束 ===== */
