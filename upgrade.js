@@ -1333,3 +1333,338 @@ body{transition:background .25s ease,color .25s ease}
   renderDiaryOnPlan();
 })();
 /* ===== 练后日记主页顶端显示补丁 结束 ===== */
+/* ===== 顶部栏防挤压补丁 开始 ===== */
+(function(){
+  const style = document.createElement('style');
+  style.textContent = `
+.top{
+  gap:6px !important;
+  align-items:center !important;
+}
+.top-left{
+  gap:6px !important;
+  min-width:0;
+}
+#mainTitle{
+  font-size:15px !important;
+  line-height:1.2 !important;
+  white-space:nowrap !important;
+  display:inline-flex !important;
+  align-items:center;
+  gap:2px;
+  flex:none;
+}
+#mainTitle .ai-h1-arrow{
+  font-size:10px;
+}
+.theme-btn,
+.up-night-btn{
+  padding:4px 8px !important;
+  font-size:11px !important;
+  line-height:1.2 !important;
+  flex:none;
+}
+.top-right{
+  gap:5px !important;
+  flex:none;
+}
+.top-right .btn{
+  padding:5px 9px !important;
+  font-size:12px !important;
+  line-height:1.2 !important;
+  border-radius:10px;
+}
+@media (max-width: 380px){
+  #mainTitle{ font-size:14px !important; }
+  .theme-btn, .up-night-btn{
+    padding:3px 6px !important;
+    font-size:10.5px !important;
+  }
+  .top-right .btn{
+    padding:4px 7px !important;
+    font-size:11px !important;
+  }
+}
+`;
+  document.head.appendChild(style);
+})();
+/* ===== 顶部栏防挤压补丁 结束 ===== */
+/* ===== 练后日记删除键补丁 开始 ===== */
+(function(){
+  const style = document.createElement('style');
+  style.textContent = `
+.up-diary-del{
+  border:1px solid color-mix(in srgb, #b85c5c 45%, var(--surface));
+  background:color-mix(in srgb, #b85c5c 12%, var(--bg));
+  color:#b85c5c;
+  border-radius:999px;
+  padding:2px 8px;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.4;
+  flex:none;
+  margin-left:6px;
+  white-space:nowrap;
+}
+.up-diary-del:active{
+  transform:scale(.94);
+  background:#b85c5c;
+  color:#fff;
+}
+.up-diary-card .up-diary-head{flex-wrap:nowrap}
+.up-diary-card .up-diary-edit{margin-left:auto;font-size:10.5px}
+`;
+  document.head.appendChild(style);
+
+  function ensureDelBtn(){
+    const card = document.querySelector('.up-diary-card');
+    if(!card) return;
+    const head = card.querySelector('.up-diary-head');
+    if(!head) return;
+    if(head.querySelector('[data-up-diary-del]')) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'up-diary-del';
+    btn.dataset.upDiaryDel = '1';
+    btn.textContent = '删除';
+    btn.title = '删除当日练后日记';
+    head.appendChild(btn);
+  }
+
+  const planCard = document.getElementById('planCard');
+  if(planCard){
+    new MutationObserver(()=>ensureDelBtn()).observe(planCard, {childList:true, subtree:true});
+    ensureDelBtn();
+  } else {
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const pc = document.getElementById('planCard');
+      if(pc){
+        new MutationObserver(()=>ensureDelBtn()).observe(pc, {childList:true, subtree:true});
+        ensureDelBtn();
+      }
+    });
+  }
+
+  // 用捕获阶段拦截，避免点删除时顺带触发卡片的“编辑”
+  document.addEventListener('click', e=>{
+    const del = e.target.closest('[data-up-diary-del]');
+    if(!del) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const key = (typeof sel !== 'undefined') ? sel : '';
+    if(!key || !db.logs || !db.logs[key]){
+      if(typeof toast === 'function') toast('当前没有可删除的日记');
+      return;
+    }
+
+    const doDel = ()=>{
+      delete db.logs[key];
+      save();
+      if(typeof renderPlan === 'function') renderPlan();
+      if(typeof renderCal === 'function') renderCal();
+      document.querySelectorAll('.up-diary-card').forEach(el=>el.remove());
+      if(typeof toast === 'function') toast('练后日记已删除');
+    };
+
+    const text = `确定要删除 ${key} 的练后日记吗？删除后无法恢复。`;
+    if(typeof showConfirm === 'function'){
+      showConfirm('删除练后日记', text, '取消', '删除', doDel);
+    } else if(confirm(text)){
+      doDel();
+    }
+  }, true);
+})();
+/* ===== 练后日记删除键补丁 结束 ===== */
+/* ===== 分享/私人双模式补丁 开始 ===== */
+(function(){
+  const params = new URLSearchParams(location.search);
+  const forcedGuest = params.get('guest') === '1';
+  const forcedOwner = params.get('owner') === '1';
+
+  if(forcedOwner){
+    localStorage.setItem('fitness-owner-flag', '1');
+    localStorage.removeItem('fitness-guest-mode');
+  }
+
+  function hasOwnerSignals(){
+    const nick = localStorage.getItem('fitness-lianyu-nick') || '';
+    const card = localStorage.getItem('fitness-ai-card');
+    const mem = (localStorage.getItem('fitness-ai-memory') || '').trim();
+    const hist = localStorage.getItem('fitness-lianyu-history') || '';
+    return !!card || !!mem || (!!nick && nick !== '训练搭子') || hist.length > 2;
+  }
+  function dbHasData(){
+    try{
+      return (db && db.ex && Object.keys(db.ex).length > 0) ||
+             (db && db.plans && Object.keys(db.plans).length > 0) ||
+             (db && db.logs && Object.keys(db.logs).length > 0);
+    }catch(e){ return false; }
+  }
+
+  let isGuestMode = false;
+  if(forcedGuest){
+    isGuestMode = true;
+  } else if(localStorage.getItem('fitness-guest-mode') === '1'){
+    isGuestMode = true;
+  } else if(localStorage.getItem('fitness-owner-flag') === '1'){
+    isGuestMode = false;
+  } else {
+    // 第一次加载这个补丁时判断：已有数据 = 主人；空白 = 新访客
+    if(dbHasData() || hasOwnerSignals()){
+      localStorage.setItem('fitness-owner-flag', '1');
+      isGuestMode = false;
+    } else {
+      localStorage.setItem('fitness-guest-mode', '1');
+      isGuestMode = true;
+    }
+  }
+
+  if(!isGuestMode) return;
+
+  if(!forcedGuest && !localStorage.getItem('fitness-lianyu-nick')){
+    localStorage.setItem('fitness-lianyu-nick', '训练搭子');
+  }
+
+  const textPairs = [
+    ['💬 恋与肌肉', '💬 AI 训练搭子'],
+    ['恋与肌肉', 'AI 训练搭子'],
+    ['小狗与聊天页', 'AI 搭子与聊天页'],
+    ['小狗备注（顶部和菜单显示）', 'AI 备注（顶部和菜单显示）'],
+    ['小狗备注', 'AI 备注'],
+    ['小狗头像', '搭子头像'],
+    ['今天不想练也没关系，过来跟我说说。', '你好呀，我是你的训练搭子。今天想练什么，或者想聊聊计划？'],
+    ['不想练，哄哄我。', '今天不太想练，给我一点动力。'],
+    ['哄哄我', '鼓励一下'],
+    ['夸夸我', '打打气'],
+    ['给小狗的备注：', '给 AI 搭子的备注：']
+  ];
+
+  function replaceTextIn(root){
+    if(!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let n;
+    while((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(node=>{
+      let t = node.nodeValue;
+      if(!t) return;
+      let changed = false;
+      textPairs.forEach(([a,b])=>{
+        if(t.includes(a)){ t = t.split(a).join(b); changed = true; }
+      });
+      if(changed) node.nodeValue = t;
+    });
+  }
+
+  function neutralizeUI(){
+    if(!isGuestMode) return;
+
+    const title = document.getElementById('lianyuTitle');
+    if(title && title.textContent.includes('小狗')){
+      title.textContent = title.textContent.replace(/小狗/g, '训练搭子');
+    }
+
+    const menuNick = document.getElementById('menuDogNick');
+    if(menuNick && menuNick.textContent.includes('小狗')){
+      menuNick.textContent = menuNick.textContent.replace(/小狗/g, '训练搭子');
+    }
+
+    document.querySelectorAll('[data-menu="lianyu"] span').forEach(el=>{
+      if(el.textContent.includes('恋与肌肉')){
+        el.textContent = el.textContent.replace('恋与肌肉', 'AI 训练搭子');
+      }
+    });
+
+    ['themeMenu','aiH1Menu','aiSettingMask','lianyuSetMask','lianyuMask'].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) replaceTextIn(el);
+    });
+
+    const lianyuMask = document.getElementById('lianyuMask');
+    if(lianyuMask) replaceTextIn(lianyuMask);
+
+    // 快捷按钮里实际发给 AI 的句子也中性化
+    document.querySelectorAll('#lianyuQuick [data-quick]').forEach(b=>{
+      if(b.dataset.quick.includes('哄哄我')){
+        b.dataset.quick = b.dataset.quick.replace('不想练，哄哄我。', '今天不太想练，给我一点动力。');
+      }
+      if(b.dataset.quick.includes('夸夸我')){
+        b.dataset.quick = b.dataset.quick.replace('夸夸我。', '给我打打气。');
+      }
+    });
+
+    // 默认头像 🐶 换成 🤖
+    document.querySelectorAll('.wx-avatar, #setAvatarDogPreview').forEach(el=>{
+      if(el.children.length === 0 && el.textContent.trim() === '🐶'){
+        el.textContent = '🤖';
+      }
+    });
+    const dogPreview = document.getElementById('setAvatarDogPreview');
+    if(dogPreview && !dogPreview.querySelector('img')) dogPreview.textContent = '🤖';
+
+    const nickInput = document.getElementById('lianyuNickInput');
+    if(nickInput) nickInput.placeholder = '训练搭子';
+    const memInput = document.getElementById('aiMemory');
+    if(memInput) memInput.placeholder = memInput.placeholder.replace(/小狗/g, '训练搭子');
+
+    // 添加到主屏幕的名称也不要私人标题
+    const mLink = document.querySelector('link[rel="manifest"]');
+    if(mLink && mLink.href.includes(encodeURIComponent('恋与肌肉'))){
+      mLink.href = mLink.href.split(encodeURIComponent('恋与肌肉')).join(encodeURIComponent('训练搭子'));
+    }
+    const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if(appleTitle && appleTitle.content.includes('恋与肌肉')){
+      appleTitle.content = '我的训练计划';
+    }
+  }
+
+  neutralizeUI();
+  new MutationObserver(()=>neutralizeUI()).observe(document.body, {childList:true, subtree:true});
+  document.addEventListener('click', ()=>setTimeout(neutralizeUI, 30), true);
+
+  // prompt 里的小狗文案
+  const origPrompt = window.prompt;
+  window.prompt = function(msg, def){
+    if(isGuestMode && typeof msg === 'string'){
+      msg = msg.replace(/小狗/g, '训练搭子');
+      if(def === '小狗') def = '训练搭子';
+    }
+    return origPrompt.call(window, msg, def);
+  };
+
+  // 拦截 AI 请求，把默认“小狗/恋与肌肉”提示词中性化
+  // 保留访客自己填的人设/记忆/角色卡
+  const origFetch = window.fetch;
+  window.fetch = function(input, init){
+    try{
+      const url = typeof input === 'string' ? input : (input && input.url) || '';
+      const isChat = /chat\/completions/i.test(url);
+      if(isGuestMode && isChat && init && init.method === 'POST' && typeof init.body === 'string'){
+        const payload = JSON.parse(init.body);
+        if(Array.isArray(payload.messages) && payload.messages[0] && payload.messages[0].role === 'system'){
+          let sys = payload.messages[0].content || '';
+          sys = sys
+            .replace(/【当前模式：恋与肌肉】/g, '【当前模式：AI 训练搭子】')
+            .replace(/【用户对小狗的备注】[^\n]*/g, '【用户对搭子的备注】训练搭子')
+            .replace(/- 我会偶尔不想练、想让你哄我，或者想让你陪我制定训练计划和饮食建议。先接住我的情绪，再给建议，不要一上来就催我训练。/g, '- 我会偶尔不想练，想让你鼓励我，或者想让你陪我制定训练计划和饮食建议。先接住我的情绪，再给建议，不要一上来就催我训练。')
+            .replace(/- 保持角色语气：嘴欠但心软、傲气、护食、偶尔吃醋，对我宠一点。/g, '- 保持自然、友善、支持性的健身训练搭子语气：先接住用户情绪，再给具体可执行建议，不要油腻、不要施压。');
+
+          const hasCustom = !!localStorage.getItem('fitness-ai-card') ||
+                            !!(localStorage.getItem('fitness-ai-memory') || '').trim();
+          if(!hasCustom){
+            sys = sys
+              .replace(/你是小狗。你要陪用户，语气和设定如下。/g, '你是用户的健身训练搭子。')
+              .replace(/你是小狗/g, '你是训练搭子')
+              .replace(/小狗/g, '训练搭子');
+          }
+          payload.messages[0].content = sys;
+          init = Object.assign({}, init, { body: JSON.stringify(payload) });
+        }
+      }
+    }catch(e){}
+    return origFetch.call(this, input, init);
+  };
+})();
+/* ===== 分享/私人双模式补丁 结束 ===== */
